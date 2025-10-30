@@ -1,0 +1,24 @@
+# Entornos virtuales
+Proyectodegrado-env/
+venv/
+env/
+.venv/
+
+# Archivos Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Archivos temporales / logs
+*.log
+
+# Carpetas de IA (si aplican)
+runs/
+models/
+dataset/
+*.pt
+*.onnx
+
+# IDEs
+.vscode/
+.idea/

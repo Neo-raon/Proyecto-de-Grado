@@ -1,0 +1,204 @@
+#:import dp kivy.metrics.dp
+#:import MDIcon kivymd.uix.label.MDIcon
+
+#:set COLOR_PRIMARY (0.11, 0.31, 0.80, 1)
+#:set COLOR_BG      (0.96, 0.98, 1, 1)
+#:set COLOR_TEXT    (0.09, 0.12, 0.16, 1)
+#:set RADIUS        28
+
+<Pag_AdminScreen>:
+    name: "pantalla_admin"
+
+    BoxLayout:
+        orientation: "horizontal"
+
+        # ---------------- SIDEBAR (AZUL) ----------------
+        BoxLayout:
+            orientation: "vertical"
+            size_hint_x: None
+            width: dp(220)
+            padding: dp(16)
+            spacing: dp(12)
+            canvas.before:
+                Color:
+                    rgba: COLOR_PRIMARY
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+
+            # Título en la barra lateral
+            Label:
+                text: "ADMINISTRADOR"
+                bold: True
+                color: 1,1,1,1
+                font_size: "20sp"
+                halign: "left"
+                valign: "middle"
+                text_size: self.size
+                size_hint_y: None
+                height: dp(40)
+
+            Widget:
+
+            Button:
+                text: "Cerrar sesión"
+                size_hint_x: 1
+                size_hint_y: None
+                height: dp(44)
+                background_normal: ""
+                background_color: 1,1,1,0.18
+                color: 1,1,1,1
+                font_size: "16sp"
+                on_release: root.cerrar_sesion()
+
+        # ---------------- CONTENIDO ----------------
+        BoxLayout:
+            orientation: "vertical"
+            padding: dp(32)
+            spacing: dp(20)
+            canvas.before:
+                Color:
+                    rgba: COLOR_BG
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+
+            # Header SOLO con el logo a la derecha
+            BoxLayout:
+                size_hint_y: None
+                height: dp(64)
+                Widget:
+                Image:
+                    source: "assets/logo_virgilio.png"
+                    size_hint: None, None
+                    size: dp(220), dp(48)
+                    allow_stretch: True
+                    keep_ratio: True
+
+            # Cards centradas (3/2/1 columnas)
+            AnchorLayout:
+                anchor_x: "center"
+                anchor_y: "top"
+                GridLayout:
+                    cols: 3
+                    spacing: dp(28)
+                    size_hint_y: None
+                    height: self.minimum_height
+                    size_hint_x: None
+                    width: min(self.parent.width - dp(80), dp(1200))
+                    on_size:
+                        self.cols = 3 if self.width >= dp(1100) else (2 if self.width >= dp(820) else 1)
+
+                    # -------- CARD 1 --------
+                    MDCard:
+                        orientation: "vertical"
+                        size_hint: 1, None
+                        height: dp(220)
+                        radius: [RADIUS, RADIUS, RADIUS, RADIUS]   # ✅ FIX
+                        shadow_radius: [0, 0, 0, 0]                 # ✅ FIX
+                        md_bg_color: 1,1,1,1
+                        elevation: 2
+                        padding: dp(20)
+                        spacing: dp(14)
+                        on_release: root.ir_crear_usuario()
+
+                        MDIcon:
+                            icon: "account-plus"
+                            font_size: "68sp"
+                            theme_text_color: "Custom"
+                            text_color: 0.22, 0.73, 0.29, 1
+                            halign: "center"
+                            pos_hint: {"center_x": 0.5}
+
+                        Label:
+                            text: "Crear usuario"
+                            bold: True
+                            color: COLOR_TEXT
+                            font_size: "20sp"
+                            halign: "center"
+                            size_hint_y: None
+                            height: self.texture_size[1]
+
+                        Label:
+                            text: "Nuevo personal medico"
+                            color: 0,0,0,0.45
+                            font_size: "16sp"
+                            halign: "center"
+                            size_hint_y: None
+                            height: self.texture_size[1]
+
+                    # -------- CARD 2 --------
+                    MDCard:
+                        orientation: "vertical"
+                        size_hint: 1, None
+                        height: dp(220)
+                        radius: [RADIUS, RADIUS, RADIUS, RADIUS]   # ✅ FIX
+                        shadow_radius: [0, 0, 0, 0]                 # ✅ FIX
+                        md_bg_color: 1,1,1,1
+                        elevation: 2
+                        padding: dp(20)
+                        spacing: dp(14)
+                        on_release: root.ir_ver_bd()
+
+                        MDIcon:
+                            icon: "database"
+                            font_size: "68sp"
+                            theme_text_color: "Custom"
+                            text_color: COLOR_PRIMARY
+                            halign: "center"
+                            pos_hint: {"center_x": 0.5}
+
+                        Label:
+                            text: "Base de datos"
+                            bold: True
+                            color: COLOR_TEXT
+                            font_size: "20sp"
+                            halign: "center"
+                            size_hint_y: None
+                            height: self.texture_size[1]
+
+                        Label:
+                            text: "Explorar tablas"
+                            color: 0,0,0,0.45
+                            font_size: "16sp"
+                            halign: "center"
+                            size_hint_y: None
+                            height: self.texture_size[1]
+
+                    # -------- CARD 3 --------
+                    MDCard:
+                        orientation: "vertical"
+                        size_hint: 1, None
+                        height: dp(220)
+                        radius: [RADIUS, RADIUS, RADIUS, RADIUS]   # ✅ FIX
+                        shadow_radius: [0, 0, 0, 0]                 # ✅ FIX
+                        md_bg_color: 1,1,1,1
+                        elevation: 2
+                        padding: dp(20)
+                        spacing: dp(14)
+                        on_release: root.ir_ver_usuarios()
+
+                        MDIcon:
+                            icon: "account-multiple"
+                            font_size: "68sp"
+                            theme_text_color: "Custom"
+                            text_color: 0.22, 0.73, 0.29, 1
+                            halign: "center"
+                            pos_hint: {"center_x": 0.5}
+
+                        Label:
+                            text: "Usuarios"
+                            bold: True
+                            color: COLOR_TEXT
+                            font_size: "20sp"
+                            halign: "center"
+                            size_hint_y: None
+                            height: self.texture_size[1]
+
+                        Label:
+                            text: "Gestión de cuentas"
+                            color: 0,0,0,0.45
+                            font_size: "16sp"
+                            halign: "center"
+                            size_hint_y: None
+                            height: self.texture_size[1]

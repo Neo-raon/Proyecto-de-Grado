@@ -1,0 +1,121 @@
+#:import dp kivy.metrics.dp
+
+<Buscar_PacienteScreen>:
+    name: "buscar_paciente"
+
+    MDBoxLayout:
+        orientation: "horizontal"
+
+        # ===== Barra azul lateral =====
+        MDBoxLayout:
+            orientation: "vertical"
+            size_hint_x: None
+            width: dp(196)
+            md_bg_color: 0.11, 0.31, 0.80, 1
+            padding: dp(16)
+            spacing: dp(12)
+
+            MDLabel:
+                text: "USUARIO"
+                font_style: "H6"
+                bold: True
+                theme_text_color: "Custom"
+                text_color: 1,1,1,1
+                size_hint_y: None
+                height: dp(48)
+                halign: "left"
+                valign: "center"
+
+            Widget:
+
+            MDRaisedButton:
+                text: "Regresar"
+                size_hint_y: None
+                height: dp(44)
+                md_bg_color: 1,1,1,1
+                text_color: 0.11, 0.31, 0.80, 1
+                on_release: root.regresar()
+
+        # ===== Área principal (blanca) =====
+        MDFloatLayout:
+            canvas.before:
+                Color:
+                    rgba: 0.97, 0.98, 1, 1
+                Rectangle:
+                    size: self.size
+                    pos: self.pos
+
+            # Logo arriba derecha
+            AnchorLayout:
+                anchor_x: "right"
+                anchor_y: "top"
+                size_hint: 1, 1
+                padding: dp(24), dp(16), dp(24), 0
+                Image:
+                    source: "assets/logo_virgilio.png"
+                    size_hint: None, None
+                    size: dp(210), dp(46)
+                    allow_stretch: True
+                    keep_ratio: True
+
+            # --- Buscador (CENTRADO en el área blanca) ---
+            AnchorLayout:
+                anchor_x: "center"
+                anchor_y: "top"
+                # ojo: center_x garantiza el centrado real
+                pos_hint: {"center_x": 0.5, "top": 0.68}
+                size_hint: None, None
+                size: dp(900), dp(56)
+
+                MDBoxLayout:
+                    orientation: "horizontal"
+                    spacing: dp(14)
+                    size_hint: None, None
+                    size: dp(900), dp(56)
+
+                    MDTextField:
+                        id: txt_buscar
+                        hint_text: "Nombre, documento..."
+                        mode: "rectangle"
+                        icon_left: "magnify"
+                        font_size: "18sp"
+                        text_color: 0, 0, 0, 1
+                        current_hint_text_color: .75, .75, .85, 1
+                        line_color_normal: 0.11, 0.31, 0.80, 1
+                        line_color_focus: 0.11, 0.31, 0.80, 1
+                        size_hint_x: 1
+                        height: dp(56)
+                        on_text: root.on_text_change(self.text)
+
+                    MDRaisedButton:
+                        text: "Buscar"
+                        size_hint: None, None
+                        size: dp(140), dp(56)
+                        md_bg_color: 0.11, 0.31, 0.80, 1
+                        text_color: 1, 1, 1, 1
+                        on_release: root.buscar_btn()
+
+            # --- Resultados (mismo ancho y centrados que el buscador) ---
+            AnchorLayout:
+                anchor_x: "center"
+                anchor_y: "top"
+                pos_hint: {"center_x": 0.5, "top": 0.54}
+                size_hint: None, None
+                size: dp(900), dp(340 if root.mostrar_resultados else 0)
+
+                MDCard:
+                    size_hint: None, None
+                    width: dp(900)
+                    height: dp(340) if root.mostrar_resultados else 0
+                    radius: [dp(16), dp(16), dp(16), dp(16)]   # <-- FIX
+                    shadow_radius: [0, 0, 0, 0]                # <-- FIX
+                    elevation: 4 if root.mostrar_resultados else 0
+                    md_bg_color: 1, 1, 1, 1
+                    opacity: 1 if root.mostrar_resultados else 0
+                    disabled: False if root.mostrar_resultados else True
+                    padding: dp(8)
+
+                    ScrollView:
+                        bar_width: dp(6)
+                        MDList:
+                            id: lista_pacientes

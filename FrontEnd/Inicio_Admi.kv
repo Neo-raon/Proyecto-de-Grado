@@ -1,0 +1,126 @@
+#:import dp kivy.metrics.dp
+
+<InicioAdmiScreen>:
+    name: "Inicio_Admi"
+
+    MDFloatLayout:
+        MDBoxLayout:
+            orientation: "horizontal"
+            size_hint: 1, 1
+
+            # COLUMNA IZQUIERDA - Formulario (centrado)
+            MDBoxLayout:
+                orientation: "vertical"
+                size_hint_x: 0.5
+                padding: dp(32)
+                spacing: dp(16)
+
+                # Espaciador superior
+                Widget:
+                    size_hint_y: 1
+
+                # --- BLOQUE DEL FORM ---
+                MDBoxLayout:
+                    orientation: "vertical"
+                    spacing: dp(18)
+                    size_hint_y: None
+                    height: self.minimum_height
+                    padding: dp(10), 0
+
+                    MDLabel:
+                        text: "INICIAR SESIÓN"
+                        font_style: "H4"
+                        halign: "center"
+                        size_hint_y: None
+                        height: self.texture_size[1]
+
+                    MDTextField:
+                        id: admin_usuario
+                        hint_text: "Usuario"
+                        icon_left: "account"
+                        size_hint_x: 0.70
+                        pos_hint: {"center_x": 0.5}
+                        mode: "rectangle"
+                        line_color_normal: 0.1, 0.3, 0.8, 1
+                        text_color: 0, 0, 0, 1
+                        current_hint_text_color: 0.1, 0.3, 0.8, 1
+
+                    MDTextField:
+                        id: admin_contraseña
+                        hint_text: "Contraseña"
+                        password: True
+                        icon_left: "lock"
+                        size_hint_x: 0.70
+                        pos_hint: {"center_x": 0.5}
+                        mode: "rectangle"
+                        line_color_normal: 0.1, 0.3, 0.8, 1
+                        text_color: 0, 0, 0, 1
+                        current_hint_text_color: 0.1, 0.3, 0.8, 1
+
+                    MDLabel:
+                        id: admin_mensaje
+                        text: ""
+                        halign: "center"
+                        theme_text_color: "Error"
+                        size_hint_y: None
+                        height: dp(10)
+
+                    MDRaisedButton:
+                        text: "INICIAR SESIÓN"
+                        md_bg_color: 0.1, 0.3, 0.8, 1
+                        text_color: 1, 1, 1, 1
+                        size_hint: None, None
+                        size: dp(200), dp(45)
+                        pos_hint: {"center_x": 0.5}
+                        on_release: root.iniciar_sesion()
+                        elevation: 2
+                        shadow_radius: [0, 0, 0, 0]   # ✅ evita error
+
+                # Espaciador inferior
+                Widget:
+                    size_hint_y: 1
+
+                # Tarjeta de créditos (abajo)
+                MDCard:
+                    orientation: "horizontal"
+                    size_hint_y: None
+                    height: dp(70)
+                    padding: dp(10)
+                    spacing: dp(10)
+                    pos_hint: {"center_x": 0.5}
+                    md_bg_color: 1, 1, 1, 1
+                    elevation: 2
+                    shadow_radius: [0, 0, 0, 0]        # ✅ añadido
+                    radius: [dp(20), dp(20), dp(20), dp(20)]  # ✅ corregido
+                    shadow_softness: 0.1
+                    shadow_offset: (0, 0)
+                    shadow_color: 0, 0, 0, 0.2
+
+                    Image:
+                        source: "assets/logo_unab.png"
+                        size_hint_x: None
+                        width: dp(90)
+                        allow_stretch: True
+                        keep_ratio: True
+
+                    MDLabel:
+                        text: "BY: NATHALIA JAIMES, KEVIN OVIEDO, LINA FORERO"
+                        font_style: "Caption"
+                        halign: "center"
+                        theme_text_color: "Secondary"
+
+            # COLUMNA DERECHA - Imagen
+            MDBoxLayout:
+                size_hint_x: 0.5
+                padding: dp(40)
+
+                MDCard:
+                    radius: [dp(20), dp(20), dp(20), dp(20)]   # ✅ corregido
+                    shadow_radius: [0, 0, 0, 0]                # ✅ añadido
+                    elevation: 5
+                    orientation: "vertical"
+                    md_bg_color: 1, 1, 1, 1
+
+                    FitImage:
+                        source: "assets/FondoAdmi.jpg"
+                        radius: [dp(20), dp(20), dp(20), dp(20)]  # ✅ corregido

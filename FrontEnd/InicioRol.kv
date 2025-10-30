@@ -1,0 +1,102 @@
+#:import dp kivy.metrics.dp
+<RolScreen>:
+    name: "rol"
+
+    MDFloatLayout:
+
+        Image:
+            source: "assets/fondoinicio.png"
+            allow_stretch: True
+            keep_ratio: False
+            size_hint: 1, 1
+            pos_hint: {"x": 0, "y": 0}
+
+        # Contenedor centrado
+        MDBoxLayout:
+            orientation: "vertical"
+            spacing: dp(20)
+            size_hint: None, None
+            width: dp(360)
+            height: self.minimum_height
+            pos_hint: {"center_x": 0.5, "center_y": 0.48}  # ⬅ más abajo
+
+            # Logo más grande
+            Image:
+                source: "assets/logo_virgilio.png"
+                size_hint_y: None
+                height: dp(130)  # ⬅ más alto
+                allow_stretch: True
+                keep_ratio: True
+
+            # Botón ADMINISTRADOR
+            MDCard:
+                size_hint: 1, None
+                height: dp(55)
+                line_color: 0.1, 0.3, 0.8, 1
+                style: "outlined"
+                elevation: 0
+                shadow_radius: [0, 0, 0, 0]
+                radius: [dp(12), dp(12), dp(12), dp(12)]
+                md_bg_color: 1, 1, 1, 1
+                line_width: 2
+                on_release: root.manager.current = "Inicio_Admi"
+
+                MDBoxLayout:
+                    orientation: "horizontal"
+                    spacing: dp(10)
+                    padding: dp(10)
+                    size_hint: 1, 1
+                    pos_hint: {"center_y": 0.5}
+
+                    Image:
+                        source: "assets/IconoAdmi.png"
+                        size_hint: None, None
+                        size: dp(26), dp(26)
+
+                    MDLabel:
+                        text: "ADMINISTRADOR"
+                        halign: "left"
+                        valign: "middle"
+                        theme_text_color: "Custom"
+                        text_color: 0.1, 0.3, 0.8, 1
+
+            # Botón USUARIO
+            MDCard:
+                size_hint: 1, None
+                height: dp(55)
+                line_color: 0.1, 0.3, 0.8, 1
+                style: "outlined"
+                elevation: 0
+                shadow_radius: [0, 0, 0, 0]
+                radius: [dp(12), dp(12), dp(12), dp(12)]
+                md_bg_color: 1, 1, 1, 1
+                line_width: 2
+                on_release: root.manager.current = "Inicio_Usuario"
+
+                MDBoxLayout:
+                    orientation: "horizontal"
+                    spacing: dp(10)
+                    padding: dp(10)
+                    size_hint: 1, 1
+                    pos_hint: {"center_y": 0.5}
+
+                    Image:
+                        source: "assets/IconoUsuario.png"
+                        size_hint: None, None
+                        size: dp(26), dp(26)
+
+                    MDLabel:
+                        text: "USUARIO"
+                        halign: "left"
+                        valign: "middle"
+                        theme_text_color: "Custom"
+                        text_color: 0.1, 0.3, 0.8, 1
+
+        # Firma
+        MDLabel:
+            text: "GlacoTech"
+            font_style: "H5"
+            halign: "center"
+            pos_hint: {"center_x": 0.5, "center_y": 0.1}
+            theme_text_color: "Custom"
+            text_color: 0.2, 0.8, 0.2, 1

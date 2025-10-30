@@ -1,0 +1,179 @@
+#:import dp kivy.metrics.dp
+
+<PacienteAccionesScreen>:
+    name: "paciente_acciones"
+
+    MDBoxLayout:
+        orientation: "horizontal"
+
+        # ===== Barra lateral azul =====
+        MDBoxLayout:
+            orientation: "vertical"
+            size_hint_x: None
+            width: dp(196)
+            md_bg_color: 0.11, 0.31, 0.80, 1
+            padding: dp(16), dp(16), dp(16), dp(16)
+            spacing: dp(12)
+
+            # Título centrado
+            AnchorLayout:
+                anchor_x: "center"
+                anchor_y: "top"
+                size_hint_y: None
+                height: dp(64)
+
+                MDLabel:
+                    text: "USUARIO"
+                    font_style: "H6"
+                    bold: True
+                    theme_text_color: "Custom"
+                    text_color: 1, 1, 1, 1
+                    halign: "center"
+                    size_hint_x: 1
+
+            Widget:
+
+            # Botón Volver centrado en la columna (abajo)
+            AnchorLayout:
+                anchor_x: "center"
+                anchor_y: "bottom"
+                size_hint_y: None
+                height: dp(64)
+
+                MDRaisedButton:
+                    text: "Regresar"
+                    size_hint: None, None
+                    width: dp(110)
+                    height: dp(44)
+                    md_bg_color: 1, 1, 1, 1
+                    text_color: 0.11, 0.31, 0.80, 1
+                    on_release: root.volver()
+
+        # ===== Área principal blanca =====
+        MDFloatLayout:
+            id: area
+            canvas.before:
+                Color:
+                    rgba: 0.97, 0.98, 1, 1
+                Rectangle:
+                    size: self.size
+                    pos: self.pos
+
+            # Logo superior derecha
+            AnchorLayout:
+                anchor_x: "right"
+                anchor_y: "top"
+                size_hint: 1, 1
+                padding: dp(24), dp(16), dp(24), 0
+                Image:
+                    source: "assets/logo_virgilio.png"
+                    size_hint: None, None
+                    size: dp(210), dp(46)
+                    allow_stretch: True
+                    keep_ratio: True
+
+            # === Card centrado en el área blanca ===
+            MDCard:
+                size_hint: None, None
+                width: root.card_width
+                height: dp(360)
+                pos_hint: {"center_x": 0.5, "center_y": 0.5}
+                radius: [dp(16), dp(16), dp(16), dp(16)]   # ✅ FIX
+                shadow_radius: [0, 0, 0, 0]                # ✅ FIX
+                elevation: 6
+                padding: dp(32)
+                md_bg_color: 1, 1, 1, 1
+
+                MDBoxLayout:
+                    orientation: "vertical"
+                    spacing: dp(20)
+
+                    # Título
+                    MDLabel:
+                        text: "Paciente"
+                        font_style: "H6"
+                        halign: "left"
+                        theme_text_color: "Primary"
+
+                    # Nombre
+                    MDLabel:
+                        text: f"[b]{root.paciente_nombre}[/b]"
+                        markup: True
+                        halign: "left"
+                        theme_text_color: "Secondary"
+                        size_hint_y: None
+                        height: dp(30)
+
+                    # Datos (Documento | Edad | Familiar)
+                    MDGridLayout:
+                        cols: 3
+                        spacing: dp(24)
+                        adaptive_height: True
+
+                        MDBoxLayout:
+                            orientation: "vertical"
+                            spacing: dp(4)
+                            MDLabel:
+                                text: "Documento"
+                                theme_text_color: "Hint"
+                                font_style: "Caption"
+                            MDLabel:
+                                text: root.paciente_doc
+                                theme_text_color: "Primary"
+
+                        MDBoxLayout:
+                            orientation: "vertical"
+                            spacing: dp(4)
+                            MDLabel:
+                                text: "Edad"
+                                theme_text_color: "Hint"
+                                font_style: "Caption"
+                            MDLabel:
+                                text: root.paciente_edad
+                                theme_text_color: "Primary"
+
+                        MDBoxLayout:
+                            orientation: "vertical"
+                            spacing: dp(4)
+                            MDLabel:
+                                text: "Familiar"
+                                theme_text_color: "Hint"
+                                font_style: "Caption"
+                            MDLabel:
+                                text: root.paciente_familiar
+                                theme_text_color: "Primary"
+
+                    Widget:
+
+                    # Grupo de botones centrado
+                    MDBoxLayout:
+                        orientation: "horizontal"
+                        size_hint_y: None
+                        height: dp(64)
+                        spacing: dp(16)
+
+                        Widget:
+
+                        MDRaisedButton:
+                            text: "Tomas anteriores"
+                            size_hint: None, None
+                            width: root.buttons_width
+                            height: dp(56)
+                            md_bg_color: 0.11, 0.31, 0.80, 1
+                            text_color: 1, 1, 1, 1
+                            on_release: root.ver_tomas_anteriores()
+
+                        Widget:
+                            size_hint_x: None
+                            width: dp(24)
+
+                        MDRaisedButton:
+                            text: "Nueva toma"
+                            size_hint: None, None
+                            width: root.buttons_width
+                            height: dp(56)
+                            md_bg_color: 0.00, 0.60, 0.38, 1
+                            text_color: 1, 1, 1, 1
+                            on_release: root.nueva_toma()
+
+                        Widget:

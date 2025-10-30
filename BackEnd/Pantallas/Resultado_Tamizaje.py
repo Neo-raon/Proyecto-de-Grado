@@ -1,0 +1,104 @@
+from kivymd.uix.screen import MDScreen
+from kivymd.uix.snackbar import Snackbar
+from kivymd.uix.dialog import MDDialog
+from kivymd.uix.textfield import MDTextField
+from kivymd.uix.boxlayout import MDBoxLayout
+from kivymd.uix.button import MDRaisedButton, MDFlatButton
+
+
+class Resultados_tamizajeScreen(MDScreen):
+    """
+    set_result(img_path, ojo, isnt, ai, isnt_bar_path="", cumplimiento=None)
+    - img_path: ruta del PNG con 2 imágenes grandes
+    - ojo: "derecho"/"izquierdo"
+    - isnt: dict {'Inferior','Superior','Nasal','Temporal'}
+    - ai: {'diagnosis': 'NORMAL'/'GLAUCOMA', 'proba': float|None}
+    - isnt_bar_path: PNG con barras horizontales
+    - cumplimiento: porcentaje (float)
+    """
+
+    _obs_dialog = None
+
+    def set_result(
+        self,
+        img_path: str,
+        ojo: str,
+        isnt: dict,
+        ai: dict,
+        isnt_bar_path: str = "",
+        cumplimiento: float | None = None,
+    ):
+        ids = self.ids
+
+        # Imagen grande (panel 2 fotos)
+        try:
+            ids.img_result.source = img_path or ""
+            ids.img_result.reload()
+        except Exception:
+            pass
+
+        # Diagnóstico IA
+        diagnosis = (ai or {}).get("diagnosis", "—")
+        ids.lbl_diag.text = f"Diagnóstico IA: {diagnosis}"
+
+        # Valores ISNT (en columna)
+        try:
+            I = int(round(float(isnt.get("Inferior", 0))))
+            S = int(round(float(isnt.get("Superior", 0))))
+            N = int(round(float(isnt.get("Nasal", 0))))
+            T = int(round(float(isnt.get("Temporal", 0))))
+        except Exception:
+            I = S = N = T = 0
+
+        ids.lbl_isnt_vals.text = f"I: {I}\nS: {S}\nN: {N}\nT: {T}"
+
+        # Gráfico de barras
+        try:
+            if isnt_bar_path:
+                ids.img_barh.source = isnt_bar_path
+                ids.img_barh.reload()
+        except Exception:
+            pass
+
+        # Cumplimiento
+        txt_c = "—"
+        if isinstance(cumplimiento, (int, float)):
+            txt_c = f"{float(cumplimiento):.1f}%"
+        elif isinstance((ai or {}).get("features", {}), dict):
+            pass
+        ids.lbl_cumpl.text = txt_c
+
+    # ---------------- Botones ----------------
+    def nuevo_analisis(self):
+        # Abre cuadro para agregar observación del médico
+        if self._obs_dialog is None:
+            box = MDBoxLayout(orientation="vertical", spacing="12dp", padding="12dp")
+            self._obs_field = MDTextField(
+                hint_text="Escribe la observación del médico...",
+                multiline=True,
+                size_hint_y=None,
+                height="160dp",
+            )
+            box.add_widget(self._obs_field)
+            self._obs_dialog = MDDialog(
+                title="Agregar observación",
+                type="custom",
+                content_cls=box,
+                buttons=[
+                    MDFlatButton(text="Cancelar", on_release=lambda *_: self._obs_dialog.dismiss()),
+                    MDRaisedButton(text="Guardar", on_release=self._save_obs),
+                ],
+            )
+        self._obs_field.text = ""
+        self._obs_dialog.open()
+
+    def _save_obs(self, *_):
+        text = (self._obs_field.text or "").strip()
+        self._obs_dialog.dismiss()
+        if text:
+            Snackbar(text="Observación guardada.", duration=2).open()
+        else:
+            Snackbar(text="Observación vacía.", duration=2).open()
+
+    def regresar(self):
+        self.manager.current = "carga_imagen"

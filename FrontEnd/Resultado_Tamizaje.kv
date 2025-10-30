@@ -1,0 +1,116 @@
+# FrontEnd/resultados_tamizaje.kv
+#:import dp kivy.metrics.dp
+
+<Resultados_tamizajeScreen>:
+    name: "resultados_tamizaje"
+
+    MDFloatLayout:
+
+        # CONTENEDOR IZQUIERDO: imágenes grandes (tamaño más alto para que no se recorten)
+        MDCard:
+            size_hint: .60, None
+            height: dp(560)
+            radius: [dp(18), dp(18), dp(18), dp(18)]   # ✅ FIX
+            shadow_radius: [0, 0, 0, 0]                 # ✅ FIX
+            elevation: 3
+            pos_hint: {"center_y": .54, "x": .04}
+            padding: dp(10)
+
+            FitImage:
+                id: img_result
+                source: ""
+                keep_ratio: True
+                allow_stretch: True
+
+        # CONTENEDOR DERECHO: diagnóstico + ISNT + gráfico + cumplimiento
+        MDCard:
+            size_hint: .30, None
+            height: dp(560)
+            radius: [dp(18), dp(18), dp(18), dp(18)]   # ✅ FIX
+            shadow_radius: [0, 0, 0, 0]                 # ✅ FIX
+            elevation: 3
+            pos_hint: {"center_y": .54, "right": .96}
+            padding: dp(18)
+            orientation: "vertical"
+            spacing: dp(10)
+
+            MDLabel:
+                text: "Resultado del Tamizaje"
+                font_style: "H5"
+                bold: True
+                halign: "left"
+                size_hint_y: None
+                height: dp(32)
+
+            MDSeparator:
+
+            MDLabel:
+                id: lbl_diag
+                text: "Diagnóstico IA: —"
+                size_hint_y: None
+                height: dp(28)
+                halign: "left"
+
+            MDLabel:
+                text: "Regla ISNT (valores)"
+                bold: True
+                size_hint_y: None
+                height: dp(26)
+                halign: "left"
+
+            # Valores ISNT en columna
+            MDLabel:
+                id: lbl_isnt_vals
+                text: "I: —\nS: —\nN: —\nT: —"
+                theme_text_color: "Secondary"
+                size_hint_y: None
+                height: dp(78)
+                halign: "left"
+
+            MDLabel:
+                text: "Regla ISNT"
+                bold: True
+                size_hint_y: None
+                height: dp(26)
+                halign: "left"
+
+            # Gráfico de barras horizontal (más compacto)
+            FitImage:
+                id: img_barh
+                source: ""
+                keep_ratio: True
+                allow_stretch: True
+                size_hint_y: None
+                height: dp(180)
+
+            MDSeparator:
+
+            MDBoxLayout:
+                size_hint_y: None
+                height: dp(28)
+                spacing: dp(8)
+                MDLabel:
+                    text: "Cumplimiento ISNT:"
+                    bold: True
+                    halign: "left"
+                MDLabel:
+                    id: lbl_cumpl
+                    text: "—"
+                    halign: "left"
+                    theme_text_color: "Secondary"
+
+            Widget:
+
+            MDBoxLayout:
+                adaptive_height: True
+                spacing: dp(12)
+
+                MDRaisedButton:
+                    text: "Agregar observación"
+                    on_release: root.nuevo_analisis()
+
+                Widget:
+
+                MDRaisedButton:
+                    text: "Regresar"
+                    on_release: root.regresar()

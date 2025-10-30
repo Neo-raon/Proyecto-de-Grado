@@ -1,0 +1,149 @@
+#:import dp kivy.metrics.dp
+#:import rgba kivy.utils.get_color_from_hex
+
+<Pag_UsuarioScreen>:
+    name: "usuario_home"
+
+    # ====== PALETA ======
+    _AZUL_SIDEBAR: rgba("#1756D0")
+    _AZUL_BOTON:   rgba("#2C6BED")
+    _VERDE_ICON:   rgba("#2ECC71")
+    _FONDO_APP:    rgba("#F3F6FB")
+    _TXT_DARK:     rgba("#1E1F24")
+    _TXT_MUTED:    rgba("#6B7280")
+
+    MDBoxLayout:
+        orientation: "horizontal"
+
+        # -------- SIDEBAR IZQUIERDA --------
+        MDBoxLayout:
+            orientation: "vertical"
+            size_hint_x: None
+            width: dp(200)
+            md_bg_color: root._AZUL_SIDEBAR
+            padding: dp(16), dp(24)
+            spacing: dp(16)
+
+            MDLabel:
+                id: lbl_titulo
+                text: "USUARIO"
+                bold: True
+                font_style: "H6"
+                theme_text_color: "Custom"
+                text_color: 1, 1, 1, 1
+                size_hint_y: None
+                height: self.texture_size[1]
+
+            Widget:
+
+            # Botón "Cerrar sesión" estilo regresar (sin BoxShadow)
+            MDRaisedButton:
+                text: "Cerrar sesión"
+                size_hint: None, None
+                size: dp(150), dp(46)
+                md_bg_color: 1, 1, 1, 1
+                text_color: 0.11, 0.31, 0.80, 1
+                elevation: 3
+                shadow_radius: [0, 0, 0, 0]        # ✅ añadido
+                radius: [dp(12), dp(12), dp(12), dp(12)]  # ✅ asegurado
+                pos_hint: {"center_x": 0.5}
+                on_release: root.cerrar_sesion()
+
+        # -------- CONTENIDO PRINCIPAL --------
+        MDBoxLayout:
+            orientation: "vertical"
+            md_bg_color: root._FONDO_APP
+            padding: dp(40)
+            spacing: dp(20)
+
+            # Barra superior (solo logo)
+            MDBoxLayout:
+                orientation: "horizontal"
+                size_hint_y: None
+                height: dp(70)
+                padding: 0, dp(10)
+                spacing: dp(10)
+
+                Widget:
+                Image:
+                    source: "assets/logo_virgilio.png"
+                    size_hint: None, None
+                    size: dp(240), dp(52)
+                    allow_stretch: True
+                    keep_ratio: True
+                    pos_hint: {"center_y": .5}
+
+            # ---- CARDS CENTRADAS ----
+            AnchorLayout:
+                anchor_x: "center"
+                anchor_y: "center"
+
+                MDBoxLayout:
+                    orientation: "horizontal" if root.width > dp(900) else "vertical"
+                    spacing: dp(60) if root.width > dp(900) else dp(30)
+                    adaptive_size: True
+                    pos_hint: {"center_x": 0.58}
+                    padding: dp(10)
+
+                    # Card: Nuevo Paciente
+                    HoverCard:
+                        icon_name: "account-plus"
+                        title: "Nuevo paciente"
+                        subtitle: "Registrar un nuevo paciente"
+                        on_release: root.ir_nuevo_paciente()
+
+                    # Card: Buscar Paciente
+                    HoverCard:
+                        icon_name: "account-search"
+                        title: "Buscar paciente"
+                        subtitle: "Consultar o actualizar datos"
+                        on_release: root.ir_buscar_paciente()
+
+            Widget:
+
+
+# ------- PLANTILLA DE CARD (SIN BoxShadow) -------
+<HoverCard@MDCard>:
+    icon_name: ""
+    title: ""
+    subtitle: ""
+    on_release: None
+    size_hint: None, None
+    size: dp(320), dp(220)
+    radius: [dp(22), dp(22), dp(22), dp(22)]   # ✅ corregido
+    shadow_radius: [0, 0, 0, 0]                 # ✅ añadido
+    elevation: 4
+    md_bg_color: 1, 1, 1, 1
+    ripple_behavior: True
+
+    MDBoxLayout:
+        orientation: "vertical"
+        padding: dp(22)
+        spacing: dp(10)
+
+        AnchorLayout:
+            size_hint_y: None
+            height: dp(90)
+            anchor_x: "center"
+            anchor_y: "center"
+
+            MDIcon:
+                icon: root.icon_name
+                font_size: "72sp"
+                theme_text_color: "Custom"
+                text_color: rgba("#2ECC71")
+
+        MDLabel:
+            text: root.title
+            font_style: "Subtitle1"
+            bold: True
+            theme_text_color: "Custom"
+            text_color: rgba("#1E1F24")
+            halign: "center"
+
+        MDLabel:
+            text: root.subtitle
+            font_style: "Caption"
+            theme_text_color: "Custom"
+            text_color: rgba("#6B7280")
+            halign: "center"

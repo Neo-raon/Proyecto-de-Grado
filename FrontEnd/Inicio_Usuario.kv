@@ -1,0 +1,124 @@
+#:import dp kivy.metrics.dp
+
+<InicioUsuarioScreen>:
+    name: "Inicio_Usuario"
+
+    MDFloatLayout:
+        MDBoxLayout:
+            orientation: "horizontal"
+            size_hint: 1, 1
+
+            # Columna izquierda: formulario
+            MDBoxLayout:
+                orientation: "vertical"
+                size_hint_x: 0.5
+                padding: dp(32)
+                spacing: dp(16)
+
+                Widget:
+                    size_hint_y: 1
+
+                MDBoxLayout:
+                    orientation: "vertical"
+                    spacing: dp(18)
+                    size_hint_y: None
+                    height: self.minimum_height
+                    padding: dp(10), 0
+
+                    MDLabel:
+                        text: "INICIAR SESIÓN"
+                        font_style: "H4"
+                        halign: "center"
+                        size_hint_y: None
+                        height: self.texture_size[1]
+
+                    MDTextField:
+                        id: user_documento
+                        hint_text: "N° Documento"
+                        icon_left: "card-account-details"
+                        input_filter: "int"
+                        size_hint_x: 0.6
+                        pos_hint: {"center_x": 0.5}
+                        mode: "rectangle"
+                        line_color_normal: 0.1, 0.3, 0.8, 1
+                        text_color: 0, 0, 0, 1
+                        current_hint_text_color: 0.1, 0.3, 0.8, 1
+
+                    MDTextField:
+                        id: user_contrasena
+                        hint_text: "Contraseña"
+                        password: True
+                        icon_left: "lock"
+                        size_hint_x: 0.6
+                        pos_hint: {"center_x": 0.5}
+                        mode: "rectangle"
+                        line_color_normal: 0.1, 0.3, 0.8, 1
+                        text_color: 0, 0, 0, 1
+                        current_hint_text_color: 0.1, 0.3, 0.8, 1
+
+                    MDLabel:
+                        id: usuario_mensaje
+                        text: ""
+                        halign: "center"
+                        theme_text_color: "Error"
+                        size_hint_y: None
+                        height: dp(10)
+
+                    MDRaisedButton:
+                        text: "INICIAR SESIÓN"
+                        md_bg_color: 0.1, 0.3, 0.8, 1
+                        text_color: 1, 1, 1, 1
+                        size_hint: None, None
+                        size: dp(200), dp(45)
+                        pos_hint: {"center_x": 0.5}
+                        on_release: root.iniciar_sesion_usuario()
+                        elevation: 2
+                        shadow_radius: [0, 0, 0, 0]  # ✅ agregado
+
+                Widget:
+                    size_hint_y: 1
+
+                # Tarjeta de créditos (abajo)
+                MDCard:
+                    orientation: "horizontal"
+                    size_hint_y: None
+                    height: dp(70)
+                    padding: dp(10)
+                    spacing: dp(10)
+                    pos_hint: {"center_x": 0.5}
+                    md_bg_color: 1, 1, 1, 1
+                    elevation: 2
+                    shadow_radius: [0, 0, 0, 0]                     # ✅ agregado
+                    radius: [dp(20), dp(20), dp(20), dp(20)]         # ✅ corregido
+                    shadow_softness: 0.1
+                    shadow_offset: (0,0)
+                    shadow_color: 0, 0, 0, 0.2
+
+                    Image:
+                        source: "assets/logo_unab.png"
+                        size_hint_x: None
+                        width: dp(90)
+                        allow_stretch: True
+                        keep_ratio: True
+
+                    MDLabel:
+                        text: "BY: NATHALIA JAIMES, KEVIN OVIEDO, LINA FORERO"
+                        font_style: "Caption"
+                        halign: "center"
+                        theme_text_color: "Secondary"
+
+            # Columna derecha: imagen
+            MDBoxLayout:
+                size_hint_x: 0.5
+                padding: dp(40)
+
+                MDCard:
+                    radius: [dp(20), dp(20), dp(20), dp(20)]          # ✅ corregido
+                    shadow_radius: [0, 0, 0, 0]                       # ✅ agregado
+                    elevation: 5
+                    orientation: "vertical"
+                    md_bg_color: 1, 1, 1, 1
+
+                    FitImage:
+                        source: "assets/FondoUsua_Tello.jpg"
+                        radius: [dp(20), dp(20), dp(20), dp(20)]      # ✅ corregido
