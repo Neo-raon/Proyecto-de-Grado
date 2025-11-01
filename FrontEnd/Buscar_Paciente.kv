@@ -17,7 +17,7 @@
 
             MDLabel:
                 text: "USUARIO"
-                font_style: "H6"
+                font_size: "18sp"
                 bold: True
                 theme_text_color: "Custom"
                 text_color: 1,1,1,1
@@ -28,13 +28,17 @@
 
             Widget:
 
-            MDRaisedButton:
-                text: "Regresar"
+            # --- BOTÓN REGRESAR ---
+            MDButton:
+                style: "filled"
                 size_hint_y: None
                 height: dp(44)
-                md_bg_color: 1,1,1,1
-                text_color: 0.11, 0.31, 0.80, 1
                 on_release: root.regresar()
+                md_bg_color: 1,1,1,1
+                MDButtonText:
+                    text: "Regresar"
+                    theme_text_color: "Custom"
+                    text_color: 0.11, 0.31, 0.80, 1
 
         # ===== Área principal (blanca) =====
         MDFloatLayout:
@@ -58,11 +62,10 @@
                     allow_stretch: True
                     keep_ratio: True
 
-            # --- Buscador (CENTRADO en el área blanca) ---
+            # --- Buscador (CENTRADO) ---
             AnchorLayout:
                 anchor_x: "center"
                 anchor_y: "top"
-                # ojo: center_x garantiza el centrado real
                 pos_hint: {"center_x": 0.5, "top": 0.68}
                 size_hint: None, None
                 size: dp(900), dp(56)
@@ -76,7 +79,7 @@
                     MDTextField:
                         id: txt_buscar
                         hint_text: "Nombre, documento..."
-                        mode: "rectangle"
+                        mode: "outlined"
                         icon_left: "magnify"
                         font_size: "18sp"
                         text_color: 0, 0, 0, 1
@@ -87,15 +90,19 @@
                         height: dp(56)
                         on_text: root.on_text_change(self.text)
 
-                    MDRaisedButton:
-                        text: "Buscar"
+                    # --- BOTÓN BUSCAR ---
+                    MDButton:
+                        style: "filled"
                         size_hint: None, None
                         size: dp(140), dp(56)
                         md_bg_color: 0.11, 0.31, 0.80, 1
-                        text_color: 1, 1, 1, 1
                         on_release: root.buscar_btn()
+                        MDButtonText:
+                            text: "Buscar"
+                            theme_text_color: "Custom"
+                            text_color: 1, 1, 1, 1
 
-            # --- Resultados (mismo ancho y centrados que el buscador) ---
+            # --- Resultados ---
             AnchorLayout:
                 anchor_x: "center"
                 anchor_y: "top"
@@ -107,8 +114,8 @@
                     size_hint: None, None
                     width: dp(900)
                     height: dp(340) if root.mostrar_resultados else 0
-                    radius: [dp(16), dp(16), dp(16), dp(16)]   # <-- FIX
-                    shadow_radius: [0, 0, 0, 0]                # <-- FIX
+                    radius: [dp(16), dp(16), dp(16), dp(16)]
+                    shadow_radius: [0, 0, 0, 0]
                     elevation: 4 if root.mostrar_resultados else 0
                     md_bg_color: 1, 1, 1, 1
                     opacity: 1 if root.mostrar_resultados else 0

@@ -5,12 +5,18 @@ from kivymd.uix.label import MDLabel
 from kivy.uix.anchorlayout import AnchorLayout
 from kivy.metrics import dp
 from kivy.clock import Clock
+from kivymd.uix.snackbar import MDSnackbar, MDSnackbarText
+
 from BackEnd.CRUD import listar_usuarios_tabla
-from kivymd.toast import toast
 
 ROW_HEIGHT = 44  # alto de cada fila
 
+
 class Ver_UsuarioScreen(MDScreen):
+    # -------- util: reemplazo de toast --------
+    def _msg(self, texto: str):
+        Clock.schedule_once(lambda *a: MDSnackbar(MDSnackbarText(text=texto)).open())
+
     def on_pre_enter(self, *args):
         # Espera a que el layout calcule tamaños para tener el width correcto
         Clock.schedule_once(self.cargar_tabla, 0)
@@ -70,15 +76,23 @@ class Ver_UsuarioScreen(MDScreen):
 
             # Celda de acción centrada (.12)
             celda_btn = AnchorLayout(size_hint_x=.12, anchor_x="center", anchor_y="center")
+
             btn = MDButton(
-                text="Ver",
-                md_bg_color=(0.18, 0.74, 0.53, 1),
-                text_color=(1, 1, 1, 1),
+                style="filled",                # reemplaza MDRaisedButton
                 size_hint=(None, None),
-                size=(dp(64), dp(36)),
-                elevation=2,
+                height=dp(36),
+                # Si quieres color verde personalizado:
+                theme_bg_color="Custom",
+                md_bg_color=(0.18, 0.74, 0.53, 1),
             )
             btn.bind(on_release=lambda _b, user_id=uid: self.ver_pacientes(user_id))
+            btn.add_widget(MDButtonText(
+                text="Ver",
+                # Texto en blanco
+                theme_text_color="Custom",
+                text_color=(1, 1, 1, 1),
+            ))
+
             celda_btn.add_widget(btn)
             fila.add_widget(celda_btn)
 
@@ -91,4 +105,4 @@ class Ver_UsuarioScreen(MDScreen):
             body.add_widget(fila)
 
     def ver_pacientes(self, user_id):
-        toast(f"Pacientes de usuario #{user_id} (pendiente)")
+        self._msg(f"Pacientes de usuario #{user_id} (pendiente)")

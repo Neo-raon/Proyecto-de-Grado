@@ -1,9 +1,14 @@
 from kivymd.uix.screen import MDScreen
 from kivy.app import App
-from kivymd.toast import toast
+from kivy.clock import Clock
+from kivymd.uix.snackbar import MDSnackbar, MDSnackbarText
 from BackEnd.CRUD import crear_paciente
 
 class Nuevo_PacienteScreen(MDScreen):
+    def mostrar_mensaje(self, mensaje):
+        # Reemplazo del toast compatible con Windows
+        Clock.schedule_once(lambda *a: MDSnackbar(MDSnackbarText(text=mensaje)).open())
+
     def crear_paciente(self):
         ids = self.ids
         nombres   = ids.np_nombres.text.strip()
@@ -45,7 +50,7 @@ class Nuevo_PacienteScreen(MDScreen):
 
         ok, paciente_id, msg = crear_paciente(data, usuario_id)
         if ok:
-            toast("Paciente creado correctamente")
+            self.mostrar_mensaje("✅ Paciente creado correctamente")
 
             # --- Limpiar formulario ---
             ids.np_nombres.text = ""
@@ -60,10 +65,9 @@ class Nuevo_PacienteScreen(MDScreen):
 
             # --- Redirigir a la pantalla de carga de imagen ---
             nombre_completo = f"{nombres} {apellidos}".strip()
-            scr = app.root.get_screen("paciente_cargaimagen")  
+            scr = app.root.get_screen("paciente_cargaimagen")
             scr.set_paciente(paciente_id, nombre_completo)
             self.manager.current = "paciente_cargaimagen"
-
         else:
             ids.np_msg.text = msg or "No se pudo crear el paciente."
     

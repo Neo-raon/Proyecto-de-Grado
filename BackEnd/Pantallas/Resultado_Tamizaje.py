@@ -1,9 +1,18 @@
+# BackEnd/Pantallas/Resultado_Tamizaje.py
 from kivymd.uix.screen import MDScreen
-from kivymd.uix.snackbar import Snackbar
 from kivymd.uix.dialog import MDDialog
 from kivymd.uix.textfield import MDTextField
 from kivymd.uix.boxlayout import MDBoxLayout
-from kivymd.uix.button import MDRaisedButton, MDFlatButton
+from kivymd.uix.button import MDButton, MDButtonText
+from kivymd.uix.snackbar import MDSnackbar, MDSnackbarText
+from kivy.clock import Clock
+
+
+def notify(msg: str, seconds: float = 2.0):
+    """Snackbar simple compatible con KivyMD v2."""
+    def _open(*_):
+        MDSnackbar(MDSnackbarText(text=msg), duration=seconds).open()
+    Clock.schedule_once(_open, 0)
 
 
 class Resultados_tamizajeScreen(MDScreen):
@@ -18,6 +27,7 @@ class Resultados_tamizajeScreen(MDScreen):
     """
 
     _obs_dialog = None
+    _obs_field: MDTextField | None = None
 
     def set_result(
         self,
@@ -64,8 +74,6 @@ class Resultados_tamizajeScreen(MDScreen):
         txt_c = "—"
         if isinstance(cumplimiento, (int, float)):
             txt_c = f"{float(cumplimiento):.1f}%"
-        elif isinstance((ai or {}).get("features", {}), dict):
-            pass
         ids.lbl_cumpl.text = txt_c
 
     # ---------------- Botones ----------------
@@ -80,25 +88,33 @@ class Resultados_tamizajeScreen(MDScreen):
                 height="160dp",
             )
             box.add_widget(self._obs_field)
+
             self._obs_dialog = MDDialog(
                 title="Agregar observación",
                 type="custom",
                 content_cls=box,
                 buttons=[
-                    MDFlatButton(text="Cancelar", on_release=lambda *_: self._obs_dialog.dismiss()),
-                    MDRaisedButton(text="Guardar", on_release=self._save_obs),
+                    MDButton(
+                        MDButtonText(text="Cancelar"),
+                        on_release=lambda *_: self._obs_dialog.dismiss(),
+                    ),
+                    MDButton(
+                        MDButtonText(text="Guardar"),
+                        on_release=self._save_obs,
+                    ),
                 ],
             )
-        self._obs_field.text = ""
+        if self._obs_field:
+            self._obs_field.text = ""
         self._obs_dialog.open()
 
     def _save_obs(self, *_):
-        text = (self._obs_field.text or "").strip()
+        text = (self._obs_field.text or "").strip() if self._obs_field else ""
         self._obs_dialog.dismiss()
         if text:
-            Snackbar(text="Observación guardada.", duration=2).open()
+            notify("Observación guardada.", 2)
         else:
-            Snackbar(text="Observación vacía.", duration=2).open()
+            notify("Observación vacía.", 2)
 
     def regresar(self):
         self.manager.current = "carga_imagen"

@@ -24,8 +24,8 @@
 
                 MDLabel:
                     text: "USUARIO"
-                    font_style: "H6"
                     bold: True
+                    font_size: "18sp"
                     theme_text_color: "Custom"
                     text_color: 1, 1, 1, 1
                     halign: "center"
@@ -33,21 +33,24 @@
 
             Widget:
 
-            # Botón Volver centrado en la columna (abajo)
+            # --- Botón Regresar ---
             AnchorLayout:
                 anchor_x: "center"
                 anchor_y: "bottom"
                 size_hint_y: None
                 height: dp(64)
 
-                MDRaisedButton:
-                    text: "Regresar"
+                MDButton:
+                    style: "filled"
                     size_hint: None, None
                     width: dp(110)
                     height: dp(44)
                     md_bg_color: 1, 1, 1, 1
-                    text_color: 0.11, 0.31, 0.80, 1
                     on_release: root.volver()
+                    MDButtonText:
+                        text: "Regresar"
+                        theme_text_color: "Custom"
+                        text_color: 0.11, 0.31, 0.80, 1
 
         # ===== Área principal blanca =====
         MDFloatLayout:
@@ -78,8 +81,7 @@
                 width: root.card_width
                 height: dp(360)
                 pos_hint: {"center_x": 0.5, "center_y": 0.5}
-                radius: [dp(16), dp(16), dp(16), dp(16)]   # ✅ FIX
-                shadow_radius: [0, 0, 0, 0]                # ✅ FIX
+                radius: [dp(16), dp(16), dp(16), dp(16)]
                 elevation: 6
                 padding: dp(32)
                 md_bg_color: 1, 1, 1, 1
@@ -91,7 +93,8 @@
                     # Título
                     MDLabel:
                         text: "Paciente"
-                        font_style: "H6"
+                        bold: True
+                        font_size: "18sp"
                         halign: "left"
                         theme_text_color: "Primary"
 
@@ -116,7 +119,7 @@
                             MDLabel:
                                 text: "Documento"
                                 theme_text_color: "Hint"
-                                font_style: "Caption"
+                                font_size: "12sp"
                             MDLabel:
                                 text: root.paciente_doc
                                 theme_text_color: "Primary"
@@ -127,7 +130,7 @@
                             MDLabel:
                                 text: "Edad"
                                 theme_text_color: "Hint"
-                                font_style: "Caption"
+                                font_size: "12sp"
                             MDLabel:
                                 text: root.paciente_edad
                                 theme_text_color: "Primary"
@@ -138,7 +141,7 @@
                             MDLabel:
                                 text: "Familiar"
                                 theme_text_color: "Hint"
-                                font_style: "Caption"
+                                font_size: "12sp"
                             MDLabel:
                                 text: root.paciente_familiar
                                 theme_text_color: "Primary"
@@ -154,26 +157,34 @@
 
                         Widget:
 
-                        MDRaisedButton:
-                            text: "Tomas anteriores"
+                        # --- BOTÓN TOMAS ANTERIORES ---
+                        MDButton:
+                            style: "filled"
                             size_hint: None, None
                             width: root.buttons_width
                             height: dp(56)
                             md_bg_color: 0.11, 0.31, 0.80, 1
-                            text_color: 1, 1, 1, 1
                             on_release: root.ver_tomas_anteriores()
+                            MDButtonText:
+                                text: "Tomas anteriores"
+                                theme_text_color: "Custom"
+                                text_color: 1, 1, 1, 1
 
                         Widget:
                             size_hint_x: None
                             width: dp(24)
 
-                        MDRaisedButton:
-                            text: "Nueva toma"
+                        # --- BOTÓN NUEVA TOMA ---
+                        MDButton:
+                            style: "filled"
                             size_hint: None, None
                             width: root.buttons_width
                             height: dp(56)
                             md_bg_color: 0.00, 0.60, 0.38, 1
-                            text_color: 1, 1, 1, 1
                             on_release: root.nueva_toma()
+                            MDButtonText:
+                                text: "Nueva toma"
+                                theme_text_color: "Custom"
+                                text_color: 1, 1, 1, 1
 
                         Widget:

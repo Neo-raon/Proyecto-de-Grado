@@ -1,4 +1,5 @@
 #:import dp kivy.metrics.dp
+
 <RolScreen>:
     name: "rol"
 
@@ -18,27 +19,27 @@
             size_hint: None, None
             width: dp(360)
             height: self.minimum_height
-            pos_hint: {"center_x": 0.5, "center_y": 0.48}  # ⬅ más abajo
+            pos_hint: {"center_x": 0.5, "center_y": 0.48}
 
             # Logo más grande
             Image:
                 source: "assets/logo_virgilio.png"
                 size_hint_y: None
-                height: dp(130)  # ⬅ más alto
+                height: dp(130)
                 allow_stretch: True
                 keep_ratio: True
 
-            # Botón ADMINISTRADOR
+            # Botón ADMINISTRADOR (card clickable)
             MDCard:
                 size_hint: 1, None
                 height: dp(55)
-                line_color: 0.1, 0.3, 0.8, 1
                 style: "outlined"
+                line_color: 0.1, 0.3, 0.8, 1
+                line_width: 2
                 elevation: 0
-                shadow_radius: [0, 0, 0, 0]
                 radius: [dp(12), dp(12), dp(12), dp(12)]
                 md_bg_color: 1, 1, 1, 1
-                line_width: 2
+                ripple_behavior: True
                 on_release: root.manager.current = "Inicio_Admi"
 
                 MDBoxLayout:
@@ -60,17 +61,17 @@
                         theme_text_color: "Custom"
                         text_color: 0.1, 0.3, 0.8, 1
 
-            # Botón USUARIO
+            # Botón USUARIO (card clickable)
             MDCard:
                 size_hint: 1, None
                 height: dp(55)
-                line_color: 0.1, 0.3, 0.8, 1
                 style: "outlined"
+                line_color: 0.1, 0.3, 0.8, 1
+                line_width: 2
                 elevation: 0
-                shadow_radius: [0, 0, 0, 0]
                 radius: [dp(12), dp(12), dp(12), dp(12)]
                 md_bg_color: 1, 1, 1, 1
-                line_width: 2
+                ripple_behavior: True
                 on_release: root.manager.current = "Inicio_Usuario"
 
                 MDBoxLayout:
@@ -95,7 +96,8 @@
         # Firma
         MDLabel:
             text: "GlacoTech"
-            font_style: "H5"
+            font_size: "20sp"     # (antes H5)
+            bold: True
             halign: "center"
             pos_hint: {"center_x": 0.5, "center_y": 0.1}
             theme_text_color: "Custom"

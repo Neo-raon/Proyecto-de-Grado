@@ -1,7 +1,14 @@
+# BackEnd/Pantallas/Buscar_Paciente.py
 from kivymd.uix.screen import MDScreen
 from kivy.properties import BooleanProperty
 from kivy.metrics import dp
-from kivymd.uix.list import OneLineRightIconListItem, IconRightWidget
+
+# Reemplazos M3 (antes: OneLineRightIconListItem, IconRightWidget)
+from kivymd.uix.list import (
+    MDListItem,
+    MDListItemHeadlineText,
+    MDListItemTrailingIcon,
+)
 
 from BackEnd.CRUD import buscar_pacientes, obtener_paciente_por_id
 
@@ -63,11 +70,20 @@ class Buscar_PacienteScreen(MDScreen):
             return
 
         for pid, nombre, doc in filas:
-            item = OneLineRightIconListItem(
-                text=f"{nombre}  •  {doc}",
+            # Item M3
+            item = MDListItem(
                 on_release=lambda *_a, _pid=pid, _n=nombre, _d=doc: self._ir_detalle(_pid, _n, _d),
+                theme_line_color="Custom",
             )
-            item.add_widget(IconRightWidget(icon="chevron-right"))
+            # Texto principal
+            item.add_widget(
+                MDListItemHeadlineText(text=f"{nombre}  •  {doc}")
+            )
+            # Icono a la derecha (chevron)
+            item.add_widget(
+                MDListItemTrailingIcon(icon="chevron-right")
+            )
+
             lista.add_widget(item)
 
         self.mostrar_resultados = True
@@ -93,7 +109,7 @@ class Buscar_PacienteScreen(MDScreen):
         det = obtener_paciente_por_id(paciente_id) or {}
         # det: {"id","nombres","apellidos","documento","email","telefono","edad","sexo","nombre_familiar","creado_en"}
 
-        # documento por si quieres sobreescribir (mantener consistencia)
+        # documento (si quieres sobreescribir con el de BD)
         doc_db = det.get("documento")
         if doc_db:
             scr.paciente_doc = str(doc_db)
@@ -103,7 +119,7 @@ class Buscar_PacienteScreen(MDScreen):
             try:
                 edad_txt = f"{int(det['edad'])} años"
             except Exception:
-                edad_txt = str(det["edad"])  # por si viene texto
+                edad_txt = str(det["edad"])
 
         # familiar
         fam_db = det.get("nombre_familiar")

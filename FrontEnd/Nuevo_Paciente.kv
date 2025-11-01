@@ -19,7 +19,7 @@
             MDLabel:
                 text: "USUARIO"
                 bold: True
-                font_style: "H5"
+                font_size: "20sp"
                 halign: "left"
                 valign: "center"
                 size_hint_x: .35
@@ -39,7 +39,7 @@
         MDLabel:
             text: "NUEVO PACIENTE"
             bold: True
-            font_style: "H4"
+            font_size: "24sp"
             halign: "center"
             size_hint_y: None
             height: dp(64)
@@ -69,7 +69,7 @@
                         width: min(dp(1100), root.width - dp(48))
                         height: self.minimum_height
 
-                        # ===== Fila 1: Nombres | Apellidos
+                        # ===== Fila 1: Nombres | Apellidos =====
                         MDBoxLayout:
                             orientation: "vertical"
                             spacing: dp(8)
@@ -86,11 +86,8 @@
                             MDTextField:
                                 id: np_nombres
                                 hint_text: "Enter your name.."
-                                mode: "rectangle"
-                                line_color_normal: 0.11, 0.31, 0.80, 1
-                                line_color_focus:  0.11, 0.31, 0.80, 1
+                                mode: "outlined"
                                 text_color: 0, 0, 0, 1
-                                current_hint_text_color: .45, .45, .45, 1
 
                         MDBoxLayout:
                             orientation: "vertical"
@@ -108,13 +105,10 @@
                             MDTextField:
                                 id: np_apellidos
                                 hint_text: "Enter your name.."
-                                mode: "rectangle"
-                                line_color_normal: 0.11, 0.31, 0.80, 1
-                                line_color_focus:  0.11, 0.31, 0.80, 1
+                                mode: "outlined"
                                 text_color: 0, 0, 0, 1
-                                current_hint_text_color: .45, .45, .45, 1
 
-                        # ===== Fila 2: Email | Teléfono
+                        # ===== Fila 2: Email | Teléfono =====
                         MDBoxLayout:
                             orientation: "vertical"
                             spacing: dp(8)
@@ -123,7 +117,7 @@
                             height: self.minimum_height
 
                             MDLabel:
-                                text: "Email :"
+                                text: "Email:"
                                 theme_text_color: "Secondary"
                                 size_hint_y: None
                                 height: dp(22)
@@ -131,11 +125,8 @@
                             MDTextField:
                                 id: np_email
                                 hint_text: "info@xyz.com"
-                                mode: "rectangle"
-                                line_color_normal: 0.11, 0.31, 0.80, 1
-                                line_color_focus:  0.11, 0.31, 0.80, 1
+                                mode: "outlined"
                                 text_color: 0, 0, 0, 1
-                                current_hint_text_color: .45, .45, .45, 1
 
                         MDBoxLayout:
                             orientation: "vertical"
@@ -145,7 +136,7 @@
                             height: self.minimum_height
 
                             MDLabel:
-                                text: "No. Teléfono :"
+                                text: "No. Teléfono:"
                                 theme_text_color: "Secondary"
                                 size_hint_y: None
                                 height: dp(22)
@@ -153,13 +144,10 @@
                             MDTextField:
                                 id: np_telefono
                                 hint_text: "320 000 0000"
-                                mode: "rectangle"
-                                line_color_normal: 0.11, 0.31, 0.80, 1
-                                line_color_focus:  0.11, 0.31, 0.80, 1
+                                mode: "outlined"
                                 text_color: 0, 0, 0, 1
-                                current_hint_text_color: .45, .45, .45, 1
 
-                        # ===== Fila 3: Documento | Edad
+                        # ===== Fila 3: Documento | Edad =====
                         MDBoxLayout:
                             orientation: "vertical"
                             spacing: dp(8)
@@ -177,11 +165,8 @@
                                 id: np_documento
                                 hint_text: "xxxxxxxxxx"
                                 input_filter: "int"
-                                mode: "rectangle"
-                                line_color_normal: 0.11, 0.31, 0.80, 1
-                                line_color_focus:  0.11, 0.31, 0.80, 1
+                                mode: "outlined"
                                 text_color: 0, 0, 0, 1
-                                current_hint_text_color: .45, .45, .45, 1
 
                         MDBoxLayout:
                             orientation: "vertical"
@@ -199,16 +184,13 @@
                             MDTextField:
                                 id: np_edad
                                 hint_text: "ej: 35"
-                                mode: "rectangle"
+                                mode: "outlined"
                                 input_filter: "int"
-                                line_color_normal: 0.11, 0.31, 0.80, 1
-                                line_color_focus:  0.11, 0.31, 0.80, 1
                                 text_color: 0, 0, 0, 1
-                                current_hint_text_color: .45, .45, .45, 1
                                 size_hint_x: None
                                 width: dp(160)
 
-                        # ===== Fila 4: Familiar | Sexo
+                        # ===== Fila 4: Familiar | Sexo =====
                         MDBoxLayout:
                             orientation: "vertical"
                             spacing: dp(8)
@@ -225,11 +207,8 @@
                             MDTextField:
                                 id: np_familiar
                                 hint_text: "xxxxxxxxxx"
-                                mode: "rectangle"
-                                line_color_normal: 0.11, 0.31, 0.80, 1
-                                line_color_focus:  0.11, 0.31, 0.80, 1
+                                mode: "outlined"
                                 text_color: 0, 0, 0, 1
-                                current_hint_text_color: .45, .45, .45, 1
 
                         MDBoxLayout:
                             orientation: "vertical"
@@ -255,7 +234,7 @@
                                 background_color: 0.11, 0.31, 0.80, 1
                                 color: 1, 1, 1, 1
 
-                # Mensaje de validación centrado (opcional)
+                # Mensaje de validación
                 AnchorLayout:
                     anchor_x: "center"
                     anchor_y: "center"
@@ -267,7 +246,7 @@
                         size_hint_y: None
                         height: dp(18)
 
-        # ---------- BARRA INFERIOR: Regresar (izq) + Crear (centro) ----------
+        # ---------- BARRA INFERIOR ----------
         MDBoxLayout:
             size_hint_y: None
             height: dp(80)
@@ -275,38 +254,38 @@
             padding: dp(24), 0, dp(24), dp(16)
             spacing: 0
 
-            # Columna izquierda fija: Regresar
+            # Columna izquierda
             MDBoxLayout:
                 size_hint_x: None
                 width: dp(180)
                 padding: 0
-                MDRaisedButton:
-                    text: "Regresar"
-                    md_bg_color: 0.11, 0.31, 0.80, 1
-                    text_color: 1, 1, 1, 1
+                MDButton:
+                    style: "filled"
                     size_hint: None, None
                     size: dp(140), dp(46)
+                    md_bg_color: 0.11, 0.31, 0.80, 1
                     on_release: root.regresar()
-                    elevation: 0
-                    radius: [dp(12), dp(12), dp(12), dp(12)]
-                    shadow_radius: [0, 0, 0, 0]
+                    MDButtonText:
+                        text: "Regresar"
+                        theme_text_color: "Custom"
+                        text_color: 1, 1, 1, 1
 
-            # Zona central: Crear centrado
+            # Centro
             AnchorLayout:
                 anchor_x: "center"
                 anchor_y: "center"
-                MDRaisedButton:
-                    text: "Crear"
-                    md_bg_color: 0.11, 0.31, 0.80, 1
-                    text_color: 1, 1, 1, 1
+                MDButton:
+                    style: "filled"
                     size_hint: None, None
                     size: dp(160), dp(46)
+                    md_bg_color: 0.11, 0.31, 0.80, 1
                     on_release: root.crear_paciente()
-                    elevation: 0
-                    radius: [dp(12), dp(12), dp(12), dp(12)]
-                    shadow_radius: [0, 0, 0, 0]
+                    MDButtonText:
+                        text: "Crear"
+                        theme_text_color: "Custom"
+                        text_color: 1, 1, 1, 1
 
-            # Columna derecha fija (vacía) para balancear y mantener el centro real
+            # Columna derecha (vacía)
             MDBoxLayout:
                 size_hint_x: None
                 width: dp(180)

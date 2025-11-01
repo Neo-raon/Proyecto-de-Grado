@@ -5,26 +5,9 @@ from pathlib import Path
 from kivy.clock import Clock
 from kivymd.uix.screen import MDScreen
 from kivymd.uix.dialog import MDDialog
-
-# Mensajes compatibles (toast/snackbar)
-try:
-    from kivymd.toast import toast as _toast
-except Exception:
-    _toast = None
-from kivymd.uix.snackbar import Snackbar
+from kivymd.uix.snackbar import MDSnackbar, MDSnackbarText
 from kivymd.uix.label import MDLabel
-
-def notify(msg: str, seconds: float = 2.0):
-    """Muestra un breve mensaje (usa toast si existe; si no, Snackbar)."""
-    if _toast:
-        _toast(msg); return
-    try:
-        Snackbar(text=msg, duration=seconds).open(); return
-    except TypeError:
-        pass
-    sb = Snackbar(duration=seconds, snackbar_x="16dp", snackbar_y="16dp", size_hint_x=0.9)
-    sb.add_widget(MDLabel(text=msg, halign="center", theme_text_color="Custom", text_color=(1, 1, 1, 1)))
-    sb.open()
+from kivymd.uix.boxlayout import MDBoxLayout
 
 # Explorador nativo (Windows, macOS, Linux)
 from plyer import filechooser
@@ -33,6 +16,13 @@ from plyer import filechooser
 from BackEnd.IA.Tamizaje import TamizajeScreening
 
 ALLOWED = (".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff")
+
+
+def notify(msg: str, seconds: float = 2.0):
+    """Snackbar simple y compatible con KivyMD v2 (UI thread-safe)."""
+    def _open(*_):
+        MDSnackbar(MDSnackbarText(text=msg), duration=seconds).open()
+    Clock.schedule_once(_open, 0)
 
 
 class Subir_ImagenScreen(MDScreen):
@@ -88,7 +78,12 @@ class Subir_ImagenScreen(MDScreen):
             notify("Selecciona un archivo primero.", 2)
             return
 
-        self._progress = MDDialog(title="Procesando", text="Ejecutando tamizaje…", auto_dismiss=False)
+    # Diálogo simple sin spinner
+        self._progress = MDDialog(
+            headline_text="Procesando",
+            supporting_text="Ejecutando tamizaje…",
+            auto_dismiss=False,
+        )
         self._progress.open()
 
         threading.Thread(target=self._worker, daemon=True).start()

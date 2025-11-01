@@ -1,8 +1,14 @@
 from kivymd.uix.screen import MDScreen
-from kivymd.toast import toast
 from kivy.app import App
+from kivy.clock import Clock
+from kivymd.uix.snackbar import MDSnackbar, MDSnackbarText
+
 
 class Pag_AdminScreen(MDScreen):
+    def mostrar_mensaje(self, mensaje):
+        """Muestra un aviso visual tipo Snackbar (reemplazo de toast en Windows)."""
+        Clock.schedule_once(lambda *a: MDSnackbar(MDSnackbarText(text=mensaje)).open())
+
     def ir_crear_usuario(self):
         self.manager.current = "crear_usuario"
 
@@ -15,6 +21,6 @@ class Pag_AdminScreen(MDScreen):
     def cerrar_sesion(self):
         app = App.get_running_app()
         app.user_session = None
-        toast("Sesión cerrada")
+        self.mostrar_mensaje("🔒 Sesión cerrada")
         # vuelve al selector de rol (o usa 'Inicio_Usuario' si prefieres el login directo)
         self.manager.current = "rol"

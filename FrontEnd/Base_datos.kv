@@ -5,7 +5,6 @@
     name: "base_datos"
 
     # ====== PALETA ======
-    # Azul sidebar, verde acción, fondos claros
     _AZUL: rgba("#1756D0")
     _VERDE: rgba("#2ECC71")
     _FONDO: 1,1,1,1
@@ -29,18 +28,24 @@
                 bold: True
                 theme_text_color: "Custom"
                 text_color: 1,1,1,1
-                font_style: "H6"
+                # font_style: "30sp"   # ❌
+                font_size: "30sp"      # ✅ tamaño directo
                 size_hint_y: None
                 height: self.texture_size[1]
 
             Widget:
 
-            MDFillRoundFlatButton:
-                text: "Cerrar sesión"
+            # MDFillRoundFlatButton -> MDButton
+            MDButton:
+                style: "filled"  # botón lleno
                 md_bg_color: rgba("#2C6BED")
-                text_color: 1,1,1,1
-                pos_hint: {"center_x": .5}
-                on_release: app.root.current = "inicio_admin" if app.root.has_screen("inicio_admin") else None
+                size_hint_x: 1
+                on_release:
+                    app.root.current = "inicio_admin" if app.root.has_screen("inicio_admin") else None
+                MDButtonText:
+                    text: "Cerrar sesión"
+                    theme_text_color: "Custom"
+                    text_color: 1,1,1,1
 
         # -------- CONTENIDO PRINCIPAL --------
         MDBoxLayout:
@@ -58,9 +63,10 @@
                 MDLabel:
                     text: "BASE DE DATOS"
                     bold: True
-                    font_style: "H5"
                     theme_text_color: "Custom"
                     text_color: 0,0,0,1
+                    # font_style: "20sp"  # ❌
+                    font_size: "20sp"     # ✅
                     halign: "center"
 
                 MDLabel:
@@ -71,7 +77,7 @@
             # Card contenedora de la tabla
             MDCard:
                 id: card_tabla
-                radius: dp(20)
+                radius: [dp(20), dp(20), dp(20), dp(20)]  # ✅ lista de 4
                 elevation: 3
                 md_bg_color: root._FONDO
                 padding: dp(12)
@@ -96,9 +102,9 @@
                         MDTextField:
                             id: txt_buscar
                             hint_text: "Buscar paciente"
-                            mode: "round"
+                            mode: "outlined"      # ✅ en v2: "outlined" o "filled"
                             size_hint_x: 1
-                            on_text: app.get_screen("base_datos").filtrar(self.text)
+                            on_text: app.root.get_screen("base_datos").filtrar(self.text)
 
                     # La tabla se inyecta por código aquí:
                     Widget:
@@ -109,11 +115,13 @@
                 size_hint_y: None
                 height: dp(72)
 
-                MDFillRoundFlatButton:
-                    id: btn_eliminar
-                    text: "Eliminar"
+                # MDFillRoundFlatButton -> MDButton
+                MDButton:
+                    style: "filled"
                     md_bg_color: root._VERDE
-                    text_color: 1,1,1,1
-                    elevation: 2
                     pos_hint: {"center_x": .5}
-                    on_release: app.get_screen("base_datos").eliminar_seleccionados()
+                    on_release: app.root.get_screen("base_datos").eliminar_seleccionados()
+                    MDButtonText:
+                        text: "Eliminar"
+                        theme_text_color: "Custom"
+                        text_color: 1,1,1,1

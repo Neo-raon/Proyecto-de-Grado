@@ -6,22 +6,6 @@ Config.set('graphics', 'height', '600')
 
 from kivy.lang import Builder
 from kivy.uix.screenmanager import ScreenManager, Screen
-
-import sys, types
-from kivymd.uix.snackbar import MDSnackbar, MDSnackbarText
-# Crea un módulo falso 'kivymd.toast' que usa MDSnackbar
-m = types.ModuleType("kivymd.toast")
-def toast(text):
-    try:
-        snack = MDSnackbar(MDSnackbarText(text=text), duration=2)
-        snack.open()
-    except Exception as e:
-        print("No se pudo mostrar Snackbar:", e)
-        print(text)
-
-m.toast = toast
-sys.modules["kivymd.toast"] = m
-
 from kivymd.app import MDApp
 
 from BackEnd.Pantallas.Inicio_Admi import InicioAdmiScreen

@@ -24,7 +24,7 @@
             MDLabel:
                 text: "ADMINISTRADOR"
                 bold: True
-                font_style: "H5"
+                font_size: "20sp"
                 halign: "left"
                 valign: "center"
                 size_hint_x: .35
@@ -40,28 +40,29 @@
                 keep_ratio: True
                 pos_hint: {"center_y": 0.5}
 
-        # -------- Título centrado (más grande y rectangular) --------
+        # -------- Título centrado --------
         AnchorLayout:
             size_hint_y: None
             height: dp(90)
             anchor_x: "center"
             anchor_y: "center"
+
             MDCard:
                 size_hint: None, None
                 width: dp(360)
                 height: dp(56)
-                radius: [dp(12), dp(12), dp(12), dp(12)]  # ✅ FIX
-                shadow_radius: [0, 0, 0, 0]                # ✅ FIX
+                radius: [dp(12), dp(12), dp(12), dp(12)]
                 md_bg_color: 0.11, 0.31, 0.80, 1
                 elevation: 0
+
                 MDLabel:
                     text: "USUARIOS"
                     halign: "center"
                     valign: "center"
                     bold: True
                     theme_text_color: "Custom"
-                    text_color: 1,1,1,1
-                    font_style: "H5"
+                    text_color: 1, 1, 1, 1
+                    font_size: "20sp"
 
         # -------- Tabla --------
         MDBoxLayout:
@@ -77,8 +78,7 @@
                 pos_hint: {"center_x": 0.5}
                 md_bg_color: .96, .96, .96, 1
                 elevation: 0
-                radius: [dp(8), dp(8), dp(8), dp(8)]   # ✅ FIX
-                shadow_radius: [0, 0, 0, 0]             # ✅ FIX
+                radius: [dp(8), dp(8), dp(8), dp(8)]
 
                 MDBoxLayout:
                     orientation: "horizontal"
@@ -133,10 +133,12 @@
             height: dp(80)
             padding: dp(24), 0, 0, dp(16)
 
-            MDRaisedButton:
-                text: "Regresar"
-                md_bg_color: 0.11, 0.31, 0.80, 1
-                text_color: 1,1,1,1
+            MDButton:
+                style: "filled"
                 size_hint: None, None
                 size: dp(140), dp(46)
                 on_release: app.root.current = "pantalla_admin"
+                MDButtonText:
+                    text: "Regresar"
+                    theme_text_color: "Custom"
+                    text_color: 1, 1, 1, 1

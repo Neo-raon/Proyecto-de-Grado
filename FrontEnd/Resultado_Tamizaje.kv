@@ -1,17 +1,28 @@
-# FrontEnd/resultados_tamizaje.kv
+# FrontEnd/Resultado_Tamizaje.kv
 #:import dp kivy.metrics.dp
+
+# ---- Separador personalizado (reemplaza MDSeparator) ----
+<Separator1px@Widget>:
+    size_hint_y: None
+    height: dp(1)
+    canvas.before:
+        Color:
+            rgba: 0, 0, 0, .12   # gris tenue
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
 
 <Resultados_tamizajeScreen>:
     name: "resultados_tamizaje"
 
     MDFloatLayout:
 
-        # CONTENEDOR IZQUIERDO: imágenes grandes (tamaño más alto para que no se recorten)
+        # CONTENEDOR IZQUIERDO: imágenes grandes
         MDCard:
             size_hint: .60, None
             height: dp(560)
-            radius: [dp(18), dp(18), dp(18), dp(18)]   # ✅ FIX
-            shadow_radius: [0, 0, 0, 0]                 # ✅ FIX
+            radius: [dp(18), dp(18), dp(18), dp(18)]
             elevation: 3
             pos_hint: {"center_y": .54, "x": .04}
             padding: dp(10)
@@ -26,8 +37,7 @@
         MDCard:
             size_hint: .30, None
             height: dp(560)
-            radius: [dp(18), dp(18), dp(18), dp(18)]   # ✅ FIX
-            shadow_radius: [0, 0, 0, 0]                 # ✅ FIX
+            radius: [dp(18), dp(18), dp(18), dp(18)]
             elevation: 3
             pos_hint: {"center_y": .54, "right": .96}
             padding: dp(18)
@@ -36,13 +46,13 @@
 
             MDLabel:
                 text: "Resultado del Tamizaje"
-                font_style: "H5"
+                font_size: "20sp"
                 bold: True
                 halign: "left"
                 size_hint_y: None
                 height: dp(32)
 
-            MDSeparator:
+            Separator1px:
 
             MDLabel:
                 id: lbl_diag
@@ -74,7 +84,7 @@
                 height: dp(26)
                 halign: "left"
 
-            # Gráfico de barras horizontal (más compacto)
+            # Gráfico de barras horizontal
             FitImage:
                 id: img_barh
                 source: ""
@@ -83,16 +93,18 @@
                 size_hint_y: None
                 height: dp(180)
 
-            MDSeparator:
+            Separator1px:
 
             MDBoxLayout:
                 size_hint_y: None
                 height: dp(28)
                 spacing: dp(8)
+
                 MDLabel:
                     text: "Cumplimiento ISNT:"
                     bold: True
                     halign: "left"
+
                 MDLabel:
                     id: lbl_cumpl
                     text: "—"
@@ -105,12 +117,28 @@
                 adaptive_height: True
                 spacing: dp(12)
 
-                MDRaisedButton:
-                    text: "Agregar observación"
+                # --- BOTÓN AGREGAR OBSERVACIÓN ---
+                MDButton:
+                    style: "filled"
+                    size_hint: None, None
+                    size: dp(190), dp(46)
+                    md_bg_color: 0.11, 0.31, 0.80, 1
                     on_release: root.nuevo_analisis()
+                    MDButtonText:
+                        text: "Agregar observación"
+                        theme_text_color: "Custom"
+                        text_color: 1, 1, 1, 1
 
                 Widget:
 
-                MDRaisedButton:
-                    text: "Regresar"
+                # --- BOTÓN REGRESAR ---
+                MDButton:
+                    style: "filled"
+                    size_hint: None, None
+                    size: dp(140), dp(46)
+                    md_bg_color: 0.75, 0.75, 0.75, 1
                     on_release: root.regresar()
+                    MDButtonText:
+                        text: "Regresar"
+                        theme_text_color: "Custom"
+                        text_color: 0.11, 0.31, 0.80, 1

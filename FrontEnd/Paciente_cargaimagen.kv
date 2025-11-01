@@ -22,10 +22,10 @@
                 height: dp(64)
                 MDLabel:
                     text: "USUARIO"
-                    font_style: "H6"
                     bold: True
+                    font_size: "18sp"
                     theme_text_color: "Custom"
-                    text_color: 1,1,1,1
+                    text_color: 1, 1, 1, 1
                     halign: "center"
 
             Widget:
@@ -35,14 +35,19 @@
                 anchor_y: "bottom"
                 size_hint_y: None
                 height: dp(72)
-                MDRaisedButton:
-                    text: "Regresar"
+
+                # --- BOTÓN REGRESAR ---
+                MDButton:
+                    style: "filled"
                     size_hint: None, None
                     width: dp(120)
                     height: dp(44)
-                    md_bg_color: 1,1,1,1
-                    text_color: 0.11, 0.31, 0.80, 1
+                    md_bg_color: 1, 1, 1, 1
                     on_release: root.regresar()
+                    MDButtonText:
+                        text: "Regresar"
+                        theme_text_color: "Custom"
+                        text_color: 0.11, 0.31, 0.80, 1
 
         # ===== Área blanca =====
         MDFloatLayout:
@@ -81,15 +86,15 @@
                     MDLabel:
                         id: lbl_paciente
                         text: "PACIENTE :"
-                        font_style: "H5"
                         bold: True
+                        font_size: "20sp"
                         halign: "center"
                         valign: "center"
                         size_hint_y: None
                         height: dp(46)
                         text_size: self.size
 
-                    # Botón verde vidrioso
+                    # Botón verde vidrioso (card clickeable)
                     AnchorLayout:
                         anchor_x: "center"
                         anchor_y: "center"
@@ -102,14 +107,11 @@
                             size_hint: None, None
                             width: dp(460)
                             height: dp(130)
-                            radius: [dp(26), dp(26), dp(26), dp(26)]  # ✅ FIX
-                            shadow_radius: [0, 0, 0, 0]               # ✅ FIX
-                            md_bg_color: 0.27, 0.75, 0.23, 0.72       # verde translúcido
+                            radius: [dp(26), dp(26), dp(26), dp(26)]
+                            md_bg_color: 0.27, 0.75, 0.23, 0.72   # verde translúcido
                             elevation: 4
-                            shadow_color: 0, 0, 0, 0.2
                             padding: dp(20)
 
-                            # Contenido centrado y simétrico
                             AnchorLayout:
                                 anchor_x: "center"
                                 anchor_y: "center"
@@ -117,30 +119,26 @@
                                 MDBoxLayout:
                                     orientation: "horizontal"
                                     spacing: dp(20)
-                                    padding: [0, 0, 0, 0]
-                                    size_hint: None, None
                                     adaptive_size: True
                                     pos_hint: {"center_x": 0.5, "center_y": 0.5}
 
-                                    # Ícono (izquierda)
                                     MDIcon:
                                         id: ic_up
                                         icon: "cloud-upload"
                                         theme_text_color: "Custom"
-                                        text_color: 1,1,1,1
+                                        text_color: 1, 1, 1, 1
                                         font_size: "95sp"
                                         size_hint: None, None
                                         size: dp(90), dp(90)
                                         pos_hint: {"center_y": 0.5}
 
-                                    # Texto
                                     MDLabel:
                                         id: lbl_btn
                                         text: "Cargar imagen"
                                         bold: True
                                         font_size: "26sp"
                                         theme_text_color: "Custom"
-                                        text_color: 1,1,1,1
+                                        text_color: 1, 1, 1, 1
                                         halign: "left"
                                         valign: "middle"
                                         size_hint: None, None
@@ -148,7 +146,6 @@
                                         text_size: None, None
                                         pos_hint: {"center_y": 0.5}
 
-                                    # Espaciador derecho con el mismo ancho del ícono
                                     Widget:
                                         size_hint: None, None
                                         width: ic_up.width

@@ -24,7 +24,7 @@
             MDLabel:
                 text: "ADMINISTRADOR"
                 bold: True
-                font_style: "H5"
+                font_size: "20sp"     # (antes H5)
                 halign: "left"
                 valign: "center"
                 size_hint_x: .35
@@ -44,7 +44,7 @@
         MDLabel:
             text: "CREAR USUARIO"
             bold: True
-            font_style: "H4"
+            font_size: "24sp"        # (antes H4)
             size_hint_y: None
             height: dp(64)
             halign: "center"
@@ -82,13 +82,14 @@
                         spacing: dp(10)
                         MDLabel:
                             text: "Nombres:"
-                            theme_text_color: "Secondary"
+                            theme_text_color: "Custom"
+                            text_color: 0.45, 0.45, 0.45, 1
                             size_hint_y: None
                             height: dp(20)
                         MDTextField:
                             id: txt_nombres
                             hint_text: "Enter your name.."
-                            mode: "rectangle"
+                            mode: "outlined"         # ← OBLIGATORIO
                             size_hint_y: None
                             height: dp(48)
 
@@ -97,13 +98,14 @@
                         spacing: dp(10)
                         MDLabel:
                             text: "Apellidos:"
-                            theme_text_color: "Secondary"
+                            theme_text_color: "Custom"
+                            text_color: 0.45, 0.45, 0.45, 1
                             size_hint_y: None
                             height: dp(20)
                         MDTextField:
                             id: txt_apellidos
                             hint_text: "Enter your name.."
-                            mode: "rectangle"
+                            mode: "outlined"         # ← OBLIGATORIO
                             size_hint_y: None
                             height: dp(48)
 
@@ -113,13 +115,14 @@
                         spacing: dp(10)
                         MDLabel:
                             text: "Email :"
-                            theme_text_color: "Secondary"
+                            theme_text_color: "Custom"
+                            text_color: 0.45, 0.45, 0.45, 1
                             size_hint_y: None
                             height: dp(20)
                         MDTextField:
                             id: txt_email
                             hint_text: "info@xyz.com"
-                            mode: "rectangle"
+                            mode: "outlined"         # ← OBLIGATORIO
                             size_hint_y: None
                             height: dp(48)
 
@@ -128,13 +131,14 @@
                         spacing: dp(10)
                         MDLabel:
                             text: "No. Documento :"
-                            theme_text_color: "Secondary"
+                            theme_text_color: "Custom"
+                            text_color: 0.45, 0.45, 0.45, 1
                             size_hint_y: None
                             height: dp(20)
                         MDTextField:
                             id: txt_documento
                             hint_text: "ej: 10958 55800"
-                            mode: "rectangle"
+                            mode: "outlined"         # ← OBLIGATORIO
                             size_hint_y: None
                             height: dp(48)
                             input_filter: "int"
@@ -145,14 +149,15 @@
                         spacing: dp(10)
                         MDLabel:
                             text: "Password :"
-                            theme_text_color: "Secondary"
+                            theme_text_color: "Custom"
+                            text_color: 0.45, 0.45, 0.45, 1
                             size_hint_y: None
                             height: dp(20)
                         MDTextField:
                             id: txt_password
                             hint_text: "xxxxxxxx"
                             password: True
-                            mode: "rectangle"
+                            mode: "outlined"         # ← OBLIGATORIO
                             size_hint_y: None
                             height: dp(48)
 
@@ -161,7 +166,8 @@
                         spacing: dp(10)
                         MDLabel:
                             text: "Especialidad :"
-                            theme_text_color: "Secondary"
+                            theme_text_color: "Custom"
+                            text_color: 0.45, 0.45, 0.45, 1
                             size_hint_y: None
                             height: dp(20)
 
@@ -182,14 +188,15 @@
                         spacing: dp(10)
                         MDLabel:
                             text: "Confirm Password :"
-                            theme_text_color: "Secondary"
+                            theme_text_color: "Custom"
+                            text_color: 0.45, 0.45, 0.45, 1
                             size_hint_y: None
                             height: dp(20)
                         MDTextField:
                             id: txt_confirm
                             hint_text: "xxxxxxxx"
                             password: True
-                            mode: "rectangle"
+                            mode: "outlined"         # ← OBLIGATORIO
                             size_hint_y: None
                             height: dp(48)
 
@@ -201,29 +208,25 @@
                     height: dp(80)
                     anchor_x: "center"
                     anchor_y: "center"
-                    MDRaisedButton:
-                        text: "Crear"
-                        md_bg_color: 0.11, 0.31, 0.80, 1
-                        text_color: 1, 1, 1, 1
+
+                    MDButton:
+                        style: "filled"                 # ← Recomendado MD3 (antes MDRaisedButton)
                         size_hint: None, None
-                        size: dp(440), dp(48)  # mismo tamaño que los inputs
+                        size: dp(440), dp(48)           # igual a inputs
                         on_release: root.crear_usuario()
-                        elevation: 0
-                        radius: [dp(12), dp(12), dp(12), dp(12)]
-                        shadow_radius: [0, 0, 0, 0]
+                        MDButtonText:
+                            text: "Crear"
 
         # ---------- BOTÓN REGRESAR FIJO, ABAJO-IZQUIERDA ----------
         AnchorLayout:
             anchor_x: "left"
             anchor_y: "bottom"
             padding: dp(24), dp(20)
-            MDRaisedButton:
-                text: "Regresar"
-                md_bg_color: 0.11, 0.31, 0.80, 1
-                text_color: 1, 1, 1, 1
+
+            MDButton:
+                style: "filled"                         # ← Recomendado MD3 (antes MDRaisedButton)
                 size_hint: None, None
-                size: dp(440), dp(48)   # igual que los campos
+                size: dp(440), dp(48)
                 on_release: root.regresar()
-                elevation: 0
-                radius: [dp(12), dp(12), dp(12), dp(12)]
-                shadow_radius: [0, 0, 0, 0]
+                MDButtonText:
+                    text: "Regresar"

@@ -27,7 +27,8 @@
 
                     MDLabel:
                         text: "INICIAR SESIÓN"
-                        font_style: "H4"
+                        font_size: "24sp"     # (antes H4)
+                        bold: True
                         halign: "center"
                         size_hint_y: None
                         height: self.texture_size[1]
@@ -39,10 +40,11 @@
                         input_filter: "int"
                         size_hint_x: 0.6
                         pos_hint: {"center_x": 0.5}
-                        mode: "rectangle"
-                        line_color_normal: 0.1, 0.3, 0.8, 1
+                        mode: "outlined"       # ← MD3
                         text_color: 0, 0, 0, 1
                         current_hint_text_color: 0.1, 0.3, 0.8, 1
+                        line_color_normal: 0.1, 0.3, 0.8, 1
+                        line_color_focus: 0.1, 0.3, 0.8, 1
 
                     MDTextField:
                         id: user_contrasena
@@ -51,10 +53,11 @@
                         icon_left: "lock"
                         size_hint_x: 0.6
                         pos_hint: {"center_x": 0.5}
-                        mode: "rectangle"
-                        line_color_normal: 0.1, 0.3, 0.8, 1
+                        mode: "outlined"       # ← MD3
                         text_color: 0, 0, 0, 1
                         current_hint_text_color: 0.1, 0.3, 0.8, 1
+                        line_color_normal: 0.1, 0.3, 0.8, 1
+                        line_color_focus: 0.1, 0.3, 0.8, 1
 
                     MDLabel:
                         id: usuario_mensaje
@@ -64,16 +67,14 @@
                         size_hint_y: None
                         height: dp(10)
 
-                    MDRaisedButton:
-                        text: "INICIAR SESIÓN"
-                        md_bg_color: 0.1, 0.3, 0.8, 1
-                        text_color: 1, 1, 1, 1
+                    MDButton:
+                        style: "filled"
                         size_hint: None, None
                         size: dp(200), dp(45)
                         pos_hint: {"center_x": 0.5}
                         on_release: root.iniciar_sesion_usuario()
-                        elevation: 2
-                        shadow_radius: [0, 0, 0, 0]  # ✅ agregado
+                        MDButtonText:
+                            text: "INICIAR SESIÓN"
 
                 Widget:
                     size_hint_y: 1
@@ -88,11 +89,7 @@
                     pos_hint: {"center_x": 0.5}
                     md_bg_color: 1, 1, 1, 1
                     elevation: 2
-                    shadow_radius: [0, 0, 0, 0]                     # ✅ agregado
-                    radius: [dp(20), dp(20), dp(20), dp(20)]         # ✅ corregido
-                    shadow_softness: 0.1
-                    shadow_offset: (0,0)
-                    shadow_color: 0, 0, 0, 0.2
+                    radius: [dp(20), dp(20), dp(20), dp(20)]
 
                     Image:
                         source: "assets/logo_unab.png"
@@ -103,7 +100,7 @@
 
                     MDLabel:
                         text: "BY: NATHALIA JAIMES, KEVIN OVIEDO, LINA FORERO"
-                        font_style: "Caption"
+                        font_size: "12sp"   # (antes Caption)
                         halign: "center"
                         theme_text_color: "Secondary"
 
@@ -113,12 +110,11 @@
                 padding: dp(40)
 
                 MDCard:
-                    radius: [dp(20), dp(20), dp(20), dp(20)]          # ✅ corregido
-                    shadow_radius: [0, 0, 0, 0]                       # ✅ agregado
+                    radius: [dp(20), dp(20), dp(20), dp(20)]
                     elevation: 5
                     orientation: "vertical"
                     md_bg_color: 1, 1, 1, 1
 
                     FitImage:
                         source: "assets/FondoUsua_Tello.jpg"
-                        radius: [dp(20), dp(20), dp(20), dp(20)]      # ✅ corregido
+                        radius: [dp(20), dp(20), dp(20), dp(20)]

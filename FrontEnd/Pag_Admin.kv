@@ -30,7 +30,7 @@
             Label:
                 text: "ADMINISTRADOR"
                 bold: True
-                color: 1,1,1,1
+                color: 1, 1, 1, 1
                 font_size: "20sp"
                 halign: "left"
                 valign: "middle"
@@ -46,8 +46,8 @@
                 size_hint_y: None
                 height: dp(44)
                 background_normal: ""
-                background_color: 1,1,1,0.18
-                color: 1,1,1,1
+                background_color: 1, 1, 1, 0.18
+                color: 1, 1, 1, 1
                 font_size: "16sp"
                 on_release: root.cerrar_sesion()
 
@@ -79,6 +79,7 @@
             AnchorLayout:
                 anchor_x: "center"
                 anchor_y: "top"
+
                 GridLayout:
                     cols: 3
                     spacing: dp(28)
@@ -94,12 +95,12 @@
                         orientation: "vertical"
                         size_hint: 1, None
                         height: dp(220)
-                        radius: [RADIUS, RADIUS, RADIUS, RADIUS]   # ✅ FIX
-                        shadow_radius: [0, 0, 0, 0]                 # ✅ FIX
-                        md_bg_color: 1,1,1,1
+                        radius: [RADIUS, RADIUS, RADIUS, RADIUS]
+                        md_bg_color: 1, 1, 1, 1
                         elevation: 2
                         padding: dp(20)
                         spacing: dp(14)
+                        ripple_behavior: True          # ← recomendado
                         on_release: root.ir_crear_usuario()
 
                         MDIcon:
@@ -120,8 +121,8 @@
                             height: self.texture_size[1]
 
                         Label:
-                            text: "Nuevo personal medico"
-                            color: 0,0,0,0.45
+                            text: "Nuevo personal médico"
+                            color: 0, 0, 0, 0.45
                             font_size: "16sp"
                             halign: "center"
                             size_hint_y: None
@@ -132,12 +133,12 @@
                         orientation: "vertical"
                         size_hint: 1, None
                         height: dp(220)
-                        radius: [RADIUS, RADIUS, RADIUS, RADIUS]   # ✅ FIX
-                        shadow_radius: [0, 0, 0, 0]                 # ✅ FIX
-                        md_bg_color: 1,1,1,1
+                        radius: [RADIUS, RADIUS, RADIUS, RADIUS]
+                        md_bg_color: 1, 1, 1, 1
                         elevation: 2
                         padding: dp(20)
                         spacing: dp(14)
+                        ripple_behavior: True          # ← recomendado
                         on_release: root.ir_ver_bd()
 
                         MDIcon:
@@ -159,7 +160,7 @@
 
                         Label:
                             text: "Explorar tablas"
-                            color: 0,0,0,0.45
+                            color: 0, 0, 0, 0.45
                             font_size: "16sp"
                             halign: "center"
                             size_hint_y: None
@@ -170,12 +171,12 @@
                         orientation: "vertical"
                         size_hint: 1, None
                         height: dp(220)
-                        radius: [RADIUS, RADIUS, RADIUS, RADIUS]   # ✅ FIX
-                        shadow_radius: [0, 0, 0, 0]                 # ✅ FIX
-                        md_bg_color: 1,1,1,1
+                        radius: [RADIUS, RADIUS, RADIUS, RADIUS]
+                        md_bg_color: 1, 1, 1, 1
                         elevation: 2
                         padding: dp(20)
                         spacing: dp(14)
+                        ripple_behavior: True          # ← recomendado
                         on_release: root.ir_ver_usuarios()
 
                         MDIcon:
@@ -197,7 +198,7 @@
 
                         Label:
                             text: "Gestión de cuentas"
-                            color: 0,0,0,0.45
+                            color: 0, 0, 0, 0.45
                             font_size: "16sp"
                             halign: "center"
                             size_hint_y: None
