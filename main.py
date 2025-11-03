@@ -21,6 +21,8 @@ from BackEnd.Pantallas.Subir_Imagen import Subir_ImagenScreen
 from BackEnd.Pantallas.Resultado_Tamizaje import Resultados_tamizajeScreen
 from BackEnd.Pantallas.Base_datos import BaseDatosScreen
 from BackEnd.Pantallas.Paciente_acciones import PacienteAccionesScreen
+from BackEnd.Pantallas.pdf_resultados import PDFResultadoScreen
+from BackEnd.Pantallas.Tomas_Anteriores import TomasAnterioresScreen
 
 class RolScreen(Screen):
     pass
@@ -41,6 +43,8 @@ class MiApp(MDApp):
         Builder.load_file("FrontEnd/Resultado_Tamizaje.kv")
         Builder.load_file("FrontEnd/Base_datos.kv")
         Builder.load_file("FrontEnd/Paciente_acciones.kv")
+        Builder.load_file("FrontEnd/pdf_resultados.kv")
+        Builder.load_file("FrontEnd/Tomas_Anteriores.kv")
 
   
 
@@ -59,6 +63,8 @@ class MiApp(MDApp):
         sm.add_widget(Resultados_tamizajeScreen(name="resultados_tamizaje"))
         sm.add_widget(BaseDatosScreen(name="base_datos"))
         sm.add_widget(PacienteAccionesScreen(name="paciente_acciones"))
+        sm.add_widget(PDFResultadoScreen(name="pdf_resultados"))
+        sm.add_widget(TomasAnterioresScreen(name="tomas_anteriores"))
 
 
         return sm

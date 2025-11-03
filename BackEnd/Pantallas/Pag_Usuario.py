@@ -26,5 +26,5 @@ class Pag_UsuarioScreen(MDScreen):
     def cerrar_sesion(self):
         app = App.get_running_app()
         app.user_session = None
-        self.mostrar_mensaje("🔒 Sesión cerrada")
+        self.mostrar_mensaje("Sesión cerrada")
         self.manager.current = "rol"

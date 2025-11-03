@@ -25,11 +25,14 @@
             padding: dp(16), dp(24)
             spacing: dp(16)
 
+            # Título centrado y más grande
             MDLabel:
                 id: lbl_titulo
                 text: "USUARIO"
                 bold: True
-                font_size: "20sp"
+                font_size: "28sp"
+                halign: "center"
+                size_hint_x: 1
                 theme_text_color: "Custom"
                 text_color: 1, 1, 1, 1
                 size_hint_y: None
@@ -39,16 +42,17 @@
 
             # --- BOTÓN CERRAR SESIÓN ---
             MDButton:
-                style: "filled"
+                style: "elevated"
                 size_hint: None, None
-                size: dp(150), dp(46)
-                md_bg_color: 1, 1, 1, 1
+                size: dp(170), dp(44)
                 pos_hint: {"center_x": 0.5}
+                md_bg_color: 1, 1, 1, 1          # fondo blanco
+                radius: [dp(8), dp(8), dp(8), dp(8)]  # más rectangular
                 on_release: root.cerrar_sesion()
                 MDButtonText:
                     text: "Cerrar sesión"
                     theme_text_color: "Custom"
-                    text_color: 0.11, 0.31, 0.80, 1
+                    text_color: 0.11, 0.31, 0.80, 1  # azul
 
         # -------- CONTENIDO PRINCIPAL --------
         MDBoxLayout:
@@ -110,7 +114,7 @@
     subtitle: ""
     on_release: None
     size_hint: None, None
-    size: dp(320), dp(220)
+    size: dp(360), dp(240)                  # más grande
     radius: [dp(22), dp(22), dp(22), dp(22)]
     elevation: 4
     md_bg_color: 1, 1, 1, 1
@@ -119,23 +123,23 @@
     MDBoxLayout:
         orientation: "vertical"
         padding: dp(22)
-        spacing: dp(10)
+        spacing: dp(12)
 
         AnchorLayout:
             size_hint_y: None
-            height: dp(90)
+            height: dp(110)                 # más alto para icono grande
             anchor_x: "center"
             anchor_y: "center"
 
             MDIcon:
                 icon: root.icon_name
-                font_size: "72sp"
+                font_size: "90sp"           # icono más grande
                 theme_text_color: "Custom"
                 text_color: rgba("#2ECC71")
 
         MDLabel:
             text: root.title
-            font_size: "18sp"
+            font_size: "22sp"               # título más grande
             bold: True
             theme_text_color: "Custom"
             text_color: rgba("#1E1F24")
@@ -143,7 +147,7 @@
 
         MDLabel:
             text: root.subtitle
-            font_size: "14sp"
+            font_size: "16sp"               # subtítulo más grande
             theme_text_color: "Custom"
             text_color: rgba("#6B7280")
             halign: "center"

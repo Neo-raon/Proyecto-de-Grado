@@ -15,7 +15,7 @@ class InicioAdmiScreen(MDScreen):
 
         if usuario and contraseña:
             if validar_Inicio_admin(usuario, contraseña):
-                self.mostrar_mensaje("✅ Acceso exitoso")
+                self.mostrar_mensaje(" Acceso exitoso")
                 self.manager.current = "pantalla_admin"
             else:
                 self.ids.admin_mensaje.text = "Usuario o contraseña incorrectos"

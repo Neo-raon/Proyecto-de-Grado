@@ -21,7 +21,7 @@ class InicioUsuarioScreen(MDScreen):
         ok, data = validar_inicio_usuario(doc, pwd)
         if ok:
             App.get_running_app().user_session = data  # guarda la sesión
-            self.mostrar_mensaje(f"👋 Bienvenido {data['nombre']}")
-            self.manager.current = "usuario_home"      # <-- ir a Home del usuario
+            self.mostrar_mensaje(f" Bienvenido {data['nombre']}")
+            self.manager.current = "usuario_home"
         else:
             self.ids.usuario_mensaje.text = "Documento o contraseña incorrectos"

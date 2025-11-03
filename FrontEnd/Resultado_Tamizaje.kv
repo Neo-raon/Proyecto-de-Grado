@@ -1,22 +1,28 @@
 # FrontEnd/Resultado_Tamizaje.kv
 #:import dp kivy.metrics.dp
 
-# ---- Separador personalizado (reemplaza MDSeparator) ----
+# ---- Separador personalizado (1px) ----
 <Separator1px@Widget>:
     size_hint_y: None
     height: dp(1)
     canvas.before:
         Color:
-            rgba: 0, 0, 0, .12   # gris tenue
+            rgba: 0, 0, 0, .12
         Rectangle:
             pos: self.pos
             size: self.size
-
 
 <Resultados_tamizajeScreen>:
     name: "resultados_tamizaje"
 
     MDFloatLayout:
+        # Fondo blanco de la pantalla
+        canvas.before:
+            Color:
+                rgba: 1, 1, 1, 1
+            Rectangle:
+                pos: self.pos
+                size: self.size
 
         # CONTENEDOR IZQUIERDO: imágenes grandes
         MDCard:
@@ -26,6 +32,7 @@
             elevation: 3
             pos_hint: {"center_y": .54, "x": .04}
             padding: dp(10)
+            md_bg_color: 1, 1, 1, 1
 
             FitImage:
                 id: img_result
@@ -43,6 +50,7 @@
             padding: dp(18)
             orientation: "vertical"
             spacing: dp(10)
+            md_bg_color: 1, 1, 1, 1
 
             MDLabel:
                 text: "Resultado del Tamizaje"
@@ -50,7 +58,15 @@
                 bold: True
                 halign: "left"
                 size_hint_y: None
-                height: dp(32)
+                height: dp(28)
+
+            MDLabel:
+                id: lbl_paciente
+                text: "Paciente: — | Doc: —"
+                theme_text_color: "Secondary"
+                size_hint_y: None
+                height: dp(24)
+                halign: "left"
 
             Separator1px:
 
@@ -58,14 +74,14 @@
                 id: lbl_diag
                 text: "Diagnóstico IA: —"
                 size_hint_y: None
-                height: dp(28)
+                height: dp(26)
                 halign: "left"
 
             MDLabel:
                 text: "Regla ISNT (valores)"
                 bold: True
                 size_hint_y: None
-                height: dp(26)
+                height: dp(24)
                 halign: "left"
 
             # Valores ISNT en columna
@@ -81,10 +97,10 @@
                 text: "Regla ISNT"
                 bold: True
                 size_hint_y: None
-                height: dp(26)
+                height: dp(24)
                 halign: "left"
 
-            # Gráfico de barras horizontal
+            # Gráfico de barras
             FitImage:
                 id: img_barh
                 source: ""
@@ -113,11 +129,12 @@
 
             Widget:
 
+            # Botonera
             MDBoxLayout:
                 adaptive_height: True
                 spacing: dp(12)
 
-                # --- BOTÓN AGREGAR OBSERVACIÓN ---
+                # Agregar observación
                 MDButton:
                     style: "filled"
                     size_hint: None, None
@@ -129,9 +146,21 @@
                         theme_text_color: "Custom"
                         text_color: 1, 1, 1, 1
 
+                # Guardar (MySQL + PDF)
+                MDButton:
+                    style: "filled"
+                    size_hint: None, None
+                    size: dp(140), dp(46)
+                    md_bg_color: 0.11, 0.60, 0.20, 1
+                    on_release: root.guardar_resultado()
+                    MDButtonText:
+                        text: "Guardar"
+                        theme_text_color: "Custom"
+                        text_color: 1, 1, 1, 1
+
                 Widget:
 
-                # --- BOTÓN REGRESAR ---
+                # Regresar
                 MDButton:
                     style: "filled"
                     size_hint: None, None
@@ -142,3 +171,4 @@
                         text: "Regresar"
                         theme_text_color: "Custom"
                         text_color: 0.11, 0.31, 0.80, 1
+

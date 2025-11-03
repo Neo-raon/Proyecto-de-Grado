@@ -5,21 +5,27 @@ from kivy.metrics import dp
 from kivy.clock import Clock
 from kivymd.uix.snackbar import MDSnackbar, MDSnackbarText
 
+
 class PacienteAccionesScreen(MDScreen):
-    # Datos
+    # Datos que llegan a esta pantalla
     paciente_id = NumericProperty(0)
-    paciente_nombre = StringProperty("")
-    paciente_doc = StringProperty("")
+    paciente_nombre = StringProperty("")   # nombre(s) o nombre completo
+    paciente_doc = StringProperty("")      # <<-- ESTA es la que tienes disponible
     paciente_edad = StringProperty("")
     paciente_familiar = StringProperty("")
+    paciente_sexo = StringProperty("")
 
     # Layout responsivo (los usa el .kv)
     card_width = NumericProperty(dp(820))
     buttons_width = NumericProperty(dp(260))
 
+    # -------- utilidades UI --------
     def _snack(self, text, secs=2):
-        Clock.schedule_once(lambda *_: MDSnackbar(MDSnackbarText(text=text), duration=secs).open(), 0)
+        Clock.schedule_once(
+            lambda *_: MDSnackbar(MDSnackbarText(text=text), duration=secs).open(), 0
+        )
 
+    # -------- layout responsivo --------
     def on_kv_post(self, base_widget):
         self._reflow()
 
@@ -51,15 +57,56 @@ class PacienteAccionesScreen(MDScreen):
                 continue
         return None
 
-    # ----- acciones -----
+    # -------- acciones --------
     def ver_tomas_anteriores(self):
-        # Si luego navegas a otra screen, cámbialo aquí:
-        self._snack(f"Tomas anteriores - ID {self.paciente_id}")
+        try:
+            scr = self.manager.get_screen("tomas_anteriores")
+            scr.set_paciente({
+                "documento": self.paciente_doc or "",
+                "nombres": self.paciente_nombre or "",
+                "apellidos": "",  # si tienes este dato, pásalo
+            })
+            self.manager.current = "tomas_anteriores"
+        except Exception as e:
+            self._snack(f"No se pudo abrir: {e}")
 
     def nueva_toma(self):
-        scr = self.manager.get_screen("paciente_cargaimagen")
-        scr.set_paciente(self.paciente_id, self.paciente_nombre)
-        self.manager.current = "paciente_cargaimagen"
+        """
+        Navega a la pantalla de carga/analisis y le pasa el paciente seleccionado.
+        Tolera distintos 'name' de la pantalla destino y ausencia de atributos.
+        """
+        # 1) Detectar el nombre real del screen de carga
+        names = set(getattr(self.manager, "screen_names", []) or [])
+        candidates = ["carga_imagen", "paciente_carga_imagen", "paciente_cargaimagen"]
+        target_name = next((n for n in candidates if n in names), None)
+        if not target_name:
+            self._snack('No encuentro la pantalla de "carga_imagen". Revisa el name: en tu .kv', 4)
+            print("Screens disponibles:", list(names))
+            return
+
+        # 2) Construir el dict del paciente de forma segura
+        paciente = {
+            "id": self.paciente_id,
+            "documento": (self.paciente_doc or "").strip(),     # <<-- usamos tu propiedad real
+            "nombres": (self.paciente_nombre or "").strip(),
+            "apellidos": (getattr(self, "paciente_apellidos", "") or "").strip(),  # opcional
+            "sexo": (self.paciente_sexo or "").strip(),
+        }
+
+        # 3) Pasar el paciente a la pantalla destino (que debe tener set_paciente)
+        scr = self.manager.get_screen(target_name)
+        if hasattr(scr, "set_paciente"):
+            scr.set_paciente(paciente)  # acepta dict (y también (id, nombre) si dejaste compat)
+        else:
+            self._snack("La pantalla de carga no expone set_paciente(...)", 3)
+            return
+
+        # 4) Navegar
+        self.manager.current = target_name
+
+        # Aviso amable si no hay documento
+        if not paciente["documento"]:
+            self._snack("Este paciente no tiene documento cargado. Se pedirá antes de guardar.", 4)
 
     def volver(self):
         self.manager.current = "buscar_paciente"
