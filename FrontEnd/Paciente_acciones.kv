@@ -1,7 +1,13 @@
 #:import dp kivy.metrics.dp
+#:import rgba kivy.utils.get_color_from_hex
 
 <PacienteAccionesScreen>:
     name: "paciente_acciones"
+
+    # Paleta coherente
+    _AZUL_SIDEBAR: rgba("#1756D0")
+    _AZUL_BOTON:   rgba("#1756D0")
+    _FONDO_APP:    0.97, 0.98, 1, 1
 
     MDBoxLayout:
         orientation: "horizontal"
@@ -11,7 +17,7 @@
             orientation: "vertical"
             size_hint_x: None
             width: dp(196)
-            md_bg_color: 0.11, 0.31, 0.80, 1
+            md_bg_color: root._AZUL_SIDEBAR
             padding: dp(16), dp(16), dp(16), dp(16)
             spacing: dp(12)
 
@@ -21,15 +27,13 @@
                 anchor_y: "top"
                 size_hint_y: None
                 height: dp(64)
-
                 MDLabel:
                     text: "USUARIO"
                     bold: True
-                    font_size: "18sp"
+                    font_size: "20sp"
                     theme_text_color: "Custom"
                     text_color: 1, 1, 1, 1
                     halign: "center"
-                    size_hint_x: 1
 
             Widget:
 
@@ -39,47 +43,44 @@
                 anchor_y: "bottom"
                 size_hint_y: None
                 height: dp(64)
-
                 MDButton:
-                    style: "filled"
-                    size_hint: None, None
-                    width: dp(110)
-                    height: dp(44)
+                    style: "elevated"
+                    theme_bg_color: "Custom"
                     md_bg_color: 1, 1, 1, 1
+                    radius: [14, 14, 14, 14]
+                    size_hint: None, None
+                    width: dp(140)
+                    height: dp(44)
+                    pos_hint: {"center_x": 0.5}
                     on_release: root.volver()
                     MDButtonText:
                         text: "Regresar"
                         theme_text_color: "Custom"
                         text_color: 0.11, 0.31, 0.80, 1
 
-        # ===== Área principal blanca =====
+        # ===== Área principal =====
         MDFloatLayout:
-            id: area
             canvas.before:
                 Color:
-                    rgba: 0.97, 0.98, 1, 1
+                    rgba: root._FONDO_APP
                 Rectangle:
                     size: self.size
                     pos: self.pos
 
-            # Logo superior derecha
-            AnchorLayout:
-                anchor_x: "right"
-                anchor_y: "top"
-                size_hint: 1, 1
-                padding: dp(24), dp(16), dp(24), 0
-                Image:
-                    source: "assets/logo_virgilio.png"
-                    size_hint: None, None
-                    size: dp(210), dp(46)
-                    allow_stretch: True
-                    keep_ratio: True
+            # Logo arriba derecha
+            Image:
+                source: "assets/logo_virgilio.png"
+                size_hint: None, None
+                size: dp(240), dp(52)
+                allow_stretch: True
+                keep_ratio: True
+                pos_hint: {"right": 1, "top": 1}
 
-            # === Card centrado en el área blanca ===
+            # === Card centrado (más compacto) ===
             MDCard:
                 size_hint: None, None
-                width: root.card_width
-                height: dp(360)
+                width: dp(760)        # tamaño original más estrecho
+                height: dp(300)
                 pos_hint: {"center_x": 0.5, "center_y": 0.5}
                 radius: [dp(16), dp(16), dp(16), dp(16)]
                 elevation: 6
@@ -88,15 +89,17 @@
 
                 MDBoxLayout:
                     orientation: "vertical"
-                    spacing: dp(20)
+                    spacing: dp(16)
 
-                    # Título
+                    # Título centrado más grande
                     MDLabel:
                         text: "Paciente"
                         bold: True
-                        font_size: "18sp"
-                        halign: "left"
+                        font_size: "22sp"
+                        halign: "center"
                         theme_text_color: "Primary"
+                        size_hint_y: None
+                        height: dp(28)
 
                     # Nombre
                     MDLabel:
@@ -105,9 +108,9 @@
                         halign: "left"
                         theme_text_color: "Secondary"
                         size_hint_y: None
-                        height: dp(30)
+                        height: dp(28)
 
-                    # Datos (Documento | Edad | Familiar)
+                    # Datos
                     MDGridLayout:
                         cols: 3
                         spacing: dp(24)
@@ -148,43 +151,43 @@
 
                     Widget:
 
-                    # Grupo de botones centrado
-                    MDBoxLayout:
-                        orientation: "horizontal"
+                    # --- Botones centrados y compactos ---
+                    AnchorLayout:
+                        anchor_x: "center"
+                        anchor_y: "center"
                         size_hint_y: None
-                        height: dp(64)
-                        spacing: dp(16)
+                        height: dp(56)
 
-                        Widget:
-
-                        # --- BOTÓN TOMAS ANTERIORES ---
-                        MDButton:
-                            style: "filled"
+                        MDBoxLayout:
+                            orientation: "horizontal"
+                            spacing: dp(24)
                             size_hint: None, None
-                            width: root.buttons_width
-                            height: dp(56)
-                            md_bg_color: 0.11, 0.31, 0.80, 1
-                            on_release: root.ver_tomas_anteriores()
-                            MDButtonText:
-                                text: "Tomas anteriores"
-                                theme_text_color: "Custom"
-                                text_color: 1, 1, 1, 1
+                            size: dp(360), dp(44)  # ancho total de los dos botones + espacio
 
-                        Widget:
-                            size_hint_x: None
-                            width: dp(24)
+                            MDButton:
+                                style: "filled"
+                                theme_bg_color: "Custom"
+                                md_bg_color: root._AZUL_BOTON
+                                radius: [14, 14, 14, 14]
+                                size_hint: None, None
+                                width: dp(160)
+                                height: dp(44)
+                                on_release: root.ver_tomas_anteriores()
+                                MDButtonText:
+                                    text: "Tomas anteriores"
+                                    theme_text_color: "Custom"
+                                    text_color: 1, 1, 1, 1
 
-                        # --- BOTÓN NUEVA TOMA ---
-                        MDButton:
-                            style: "filled"
-                            size_hint: None, None
-                            width: root.buttons_width
-                            height: dp(56)
-                            md_bg_color: 0.00, 0.60, 0.38, 1
-                            on_release: root.nueva_toma()
-                            MDButtonText:
-                                text: "Nueva toma"
-                                theme_text_color: "Custom"
-                                text_color: 1, 1, 1, 1
-
-                        Widget:
+                            MDButton:
+                                style: "filled"
+                                theme_bg_color: "Custom"
+                                md_bg_color: root._AZUL_BOTON
+                                radius: [14, 14, 14, 14]
+                                size_hint: None, None
+                                width: dp(160)
+                                height: dp(44)
+                                on_release: root.nueva_toma()
+                                MDButtonText:
+                                    text: "Nueva toma"
+                                    theme_text_color: "Custom"
+                                    text_color: 1, 1, 1, 1

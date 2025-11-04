@@ -5,6 +5,7 @@
 
     MDFloatLayout:
 
+        # Fondo
         Image:
             source: "assets/fondoinicio.png"
             allow_stretch: True
@@ -21,7 +22,7 @@
             height: self.minimum_height
             pos_hint: {"center_x": 0.5, "center_y": 0.48}
 
-            # Logo más grande
+            # Logo
             Image:
                 source: "assets/logo_virgilio.png"
                 size_hint_y: None
@@ -29,10 +30,10 @@
                 allow_stretch: True
                 keep_ratio: True
 
-            # Botón ADMINISTRADOR (card clickable)
+            # ==== Botón ADMINISTRADOR ====
             MDCard:
                 size_hint: 1, None
-                height: dp(55)
+                height: dp(56)
                 style: "outlined"
                 line_color: 0.1, 0.3, 0.8, 1
                 line_width: 2
@@ -44,27 +45,34 @@
 
                 MDBoxLayout:
                     orientation: "horizontal"
-                    spacing: dp(10)
-                    padding: dp(10)
-                    size_hint: 1, 1
-                    pos_hint: {"center_y": 0.5}
+                    padding: dp(16), dp(12)
+                    spacing: dp(12)
+                    adaptive_height: True
 
-                    Image:
-                        source: "assets/IconoAdmi.png"
+                    MDIcon:
+                        icon: "shield-account-outline"
+                        font_size: "22sp"
                         size_hint: None, None
-                        size: dp(26), dp(26)
-
-                    MDLabel:
-                        text: "ADMINISTRADOR"
-                        halign: "left"
-                        valign: "middle"
+                        size: dp(22), dp(22)
+                        pos_hint: {"center_y": .5}
                         theme_text_color: "Custom"
                         text_color: 0.1, 0.3, 0.8, 1
 
-            # Botón USUARIO (card clickable)
+                    MDLabel:
+                        text: "ADMINISTRADOR"
+                        font_size: "16sp"
+                        halign: "left"
+                        valign: "center"
+                        size_hint_y: None
+                        height: dp(22)
+                        pos_hint: {"center_y": .5}
+                        theme_text_color: "Custom"
+                        text_color: 0.1, 0.3, 0.8, 1
+
+            # ==== Botón USUARIO ====
             MDCard:
                 size_hint: 1, None
-                height: dp(55)
+                height: dp(56)
                 style: "outlined"
                 line_color: 0.1, 0.3, 0.8, 1
                 line_width: 2
@@ -76,27 +84,34 @@
 
                 MDBoxLayout:
                     orientation: "horizontal"
-                    spacing: dp(10)
-                    padding: dp(10)
-                    size_hint: 1, 1
-                    pos_hint: {"center_y": 0.5}
+                    padding: dp(16), dp(12)
+                    spacing: dp(12)
+                    adaptive_height: True
 
-                    Image:
-                        source: "assets/IconoUsuario.png"
+                    MDIcon:
+                        icon: "account"
+                        font_size: "22sp"
                         size_hint: None, None
-                        size: dp(26), dp(26)
+                        size: dp(22), dp(22)
+                        pos_hint: {"center_y": .5}
+                        theme_text_color: "Custom"
+                        text_color: 0.1, 0.3, 0.8, 1
 
                     MDLabel:
                         text: "USUARIO"
+                        font_size: "16sp"
                         halign: "left"
-                        valign: "middle"
+                        valign: "center"
+                        size_hint_y: None
+                        height: dp(22)
+                        pos_hint: {"center_y": .5}
                         theme_text_color: "Custom"
                         text_color: 0.1, 0.3, 0.8, 1
 
         # Firma
         MDLabel:
             text: "GlacoTech"
-            font_size: "20sp"     # (antes H5)
+            font_size: "20sp"
             bold: True
             halign: "center"
             pos_hint: {"center_x": 0.5, "center_y": 0.1}

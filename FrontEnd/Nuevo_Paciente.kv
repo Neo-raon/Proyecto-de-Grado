@@ -3,289 +3,275 @@
 <Nuevo_PacienteScreen>:
     name: "nuevo_paciente"
 
-    MDBoxLayout:
-        orientation: "vertical"
-        md_bg_color: 1, 1, 1, 1
+    # Paleta
+    _AZUL_SIDEBAR: 0.09, 0.34, 0.82, 1   # #1756D0
+    _AZUL_BTN:     0.09, 0.34, 0.82, 1   # #1756D0
+    _FONDO_APP:    0.95, 0.97, 0.98, 1
 
-        # ---------- BARRA SUPERIOR ----------
+    MDBoxLayout:
+        orientation: "horizontal"
+
+        # ---------- COLUMNA AZUL IZQUIERDA ----------
         MDBoxLayout:
-            orientation: "horizontal"
-            size_hint_y: None
-            height: dp(88)
-            padding: dp(24), 0
+            orientation: "vertical"
+            size_hint_x: None
+            width: dp(200)
+            md_bg_color: root._AZUL_SIDEBAR
+            padding: dp(16), dp(24)
             spacing: dp(16)
-            md_bg_color: 1, 1, 1, 1
 
             MDLabel:
                 text: "USUARIO"
                 bold: True
-                font_size: "20sp"
-                halign: "left"
-                valign: "center"
-                size_hint_x: .35
+                font_size: "22sp"
+                halign: "center"
+                theme_text_color: "Custom"
+                text_color: 1, 1, 1, 1
+                size_hint_y: None
+                height: self.texture_size[1]
 
             Widget:
-                size_hint_x: .35
 
-            Image:
-                source: "assets/logo_virgilio.png"
+            # Botón REGRESAR (estilo cerrar sesión)
+            MDButton:
+                style: "elevated"
                 size_hint: None, None
-                size: dp(210), dp(46)
-                allow_stretch: True
-                keep_ratio: True
-                pos_hint: {"center_y": 0.5}
+                size: dp(170), dp(44)
+                pos_hint: {"center_x": 0.5}
+                md_bg_color: 1, 1, 1, 1
+                radius: [dp(8), dp(8), dp(8), dp(8)]
+                on_release: root.regresar()
+                MDButtonText:
+                    text: "Regresar"
+                    theme_text_color: "Custom"
+                    text_color: root._AZUL_SIDEBAR
 
-        # ---------- TÍTULO ----------
-        MDLabel:
-            text: "NUEVO PACIENTE"
-            bold: True
-            font_size: "24sp"
-            halign: "center"
-            size_hint_y: None
-            height: dp(64)
-            theme_text_color: "Custom"
-            text_color: 0.11, 0.31, 0.80, 1
-
-        # ---------- CONTENIDO CON SCROLL ----------
-        ScrollView:
-            do_scroll_x: False
-            bar_width: dp(6)
-
-            MDBoxLayout:
-                orientation: "vertical"
-                size_hint_y: None
-                height: self.minimum_height
-                padding: dp(24), dp(8), dp(24), dp(24)
-                spacing: dp(24)
-
-                AnchorLayout:
-                    anchor_x: "center"
-                    anchor_y: "top"
-                    MDGridLayout:
-                        id: form_grid
-                        cols: 2
-                        spacing: dp(40)
-                        size_hint: None, None
-                        width: min(dp(1100), root.width - dp(48))
-                        height: self.minimum_height
-
-                        # ===== Fila 1: Nombres | Apellidos =====
-                        MDBoxLayout:
-                            orientation: "vertical"
-                            spacing: dp(8)
-                            size_hint: None, None
-                            width: (form_grid.width - dp(40)) / 2
-                            height: self.minimum_height
-
-                            MDLabel:
-                                text: "Nombres:"
-                                theme_text_color: "Secondary"
-                                size_hint_y: None
-                                height: dp(22)
-
-                            MDTextField:
-                                id: np_nombres
-                                hint_text: "Enter your name.."
-                                mode: "outlined"
-                                text_color: 0, 0, 0, 1
-
-                        MDBoxLayout:
-                            orientation: "vertical"
-                            spacing: dp(8)
-                            size_hint: None, None
-                            width: (form_grid.width - dp(40)) / 2
-                            height: self.minimum_height
-
-                            MDLabel:
-                                text: "Apellidos:"
-                                theme_text_color: "Secondary"
-                                size_hint_y: None
-                                height: dp(22)
-
-                            MDTextField:
-                                id: np_apellidos
-                                hint_text: "Enter your name.."
-                                mode: "outlined"
-                                text_color: 0, 0, 0, 1
-
-                        # ===== Fila 2: Email | Teléfono =====
-                        MDBoxLayout:
-                            orientation: "vertical"
-                            spacing: dp(8)
-                            size_hint: None, None
-                            width: (form_grid.width - dp(40)) / 2
-                            height: self.minimum_height
-
-                            MDLabel:
-                                text: "Email:"
-                                theme_text_color: "Secondary"
-                                size_hint_y: None
-                                height: dp(22)
-
-                            MDTextField:
-                                id: np_email
-                                hint_text: "info@xyz.com"
-                                mode: "outlined"
-                                text_color: 0, 0, 0, 1
-
-                        MDBoxLayout:
-                            orientation: "vertical"
-                            spacing: dp(8)
-                            size_hint: None, None
-                            width: (form_grid.width - dp(40)) / 2
-                            height: self.minimum_height
-
-                            MDLabel:
-                                text: "No. Teléfono:"
-                                theme_text_color: "Secondary"
-                                size_hint_y: None
-                                height: dp(22)
-
-                            MDTextField:
-                                id: np_telefono
-                                hint_text: "320 000 0000"
-                                mode: "outlined"
-                                text_color: 0, 0, 0, 1
-
-                        # ===== Fila 3: Documento | Edad =====
-                        MDBoxLayout:
-                            orientation: "vertical"
-                            spacing: dp(8)
-                            size_hint: None, None
-                            width: (form_grid.width - dp(40)) / 2
-                            height: self.minimum_height
-
-                            MDLabel:
-                                text: "N° Documento:"
-                                theme_text_color: "Secondary"
-                                size_hint_y: None
-                                height: dp(22)
-
-                            MDTextField:
-                                id: np_documento
-                                hint_text: "xxxxxxxxxx"
-                                input_filter: "int"
-                                mode: "outlined"
-                                text_color: 0, 0, 0, 1
-
-                        MDBoxLayout:
-                            orientation: "vertical"
-                            spacing: dp(8)
-                            size_hint: None, None
-                            width: (form_grid.width - dp(40)) / 2
-                            height: self.minimum_height
-
-                            MDLabel:
-                                text: "Edad"
-                                theme_text_color: "Secondary"
-                                size_hint_y: None
-                                height: dp(22)
-
-                            MDTextField:
-                                id: np_edad
-                                hint_text: "ej: 35"
-                                mode: "outlined"
-                                input_filter: "int"
-                                text_color: 0, 0, 0, 1
-                                size_hint_x: None
-                                width: dp(160)
-
-                        # ===== Fila 4: Familiar | Sexo =====
-                        MDBoxLayout:
-                            orientation: "vertical"
-                            spacing: dp(8)
-                            size_hint: None, None
-                            width: (form_grid.width - dp(40)) / 2
-                            height: self.minimum_height
-
-                            MDLabel:
-                                text: "Nombre del Familiar:"
-                                theme_text_color: "Secondary"
-                                size_hint_y: None
-                                height: dp(22)
-
-                            MDTextField:
-                                id: np_familiar
-                                hint_text: "xxxxxxxxxx"
-                                mode: "outlined"
-                                text_color: 0, 0, 0, 1
-
-                        MDBoxLayout:
-                            orientation: "vertical"
-                            spacing: dp(8)
-                            size_hint: None, None
-                            width: (form_grid.width - dp(40)) / 2
-                            height: self.minimum_height
-
-                            MDLabel:
-                                text: "Sexo"
-                                theme_text_color: "Secondary"
-                                size_hint_y: None
-                                height: dp(22)
-
-                            Spinner:
-                                id: np_sexo
-                                text: "Seleccione sexo"
-                                values: ["Masculino", "Femenino"]
-                                size_hint: None, None
-                                height: dp(48)
-                                width: dp(260)
-                                background_normal: ""
-                                background_color: 0.11, 0.31, 0.80, 1
-                                color: 1, 1, 1, 1
-
-                # Mensaje de validación
-                AnchorLayout:
-                    anchor_x: "center"
-                    anchor_y: "center"
-                    MDLabel:
-                        id: np_msg
-                        text: ""
-                        theme_text_color: "Error"
-                        halign: "center"
-                        size_hint_y: None
-                        height: dp(18)
-
-        # ---------- BARRA INFERIOR ----------
+        # ---------- CONTENIDO PRINCIPAL ----------
         MDBoxLayout:
-            size_hint_y: None
-            height: dp(80)
-            md_bg_color: 1, 1, 1, 1
-            padding: dp(24), 0, dp(24), dp(16)
-            spacing: 0
+            orientation: "vertical"
+            md_bg_color: root._FONDO_APP
+            padding: dp(28), dp(18), dp(28), dp(24)
+            spacing: dp(10)
 
-            # Columna izquierda
+            # Barra superior (logo)
             MDBoxLayout:
-                size_hint_x: None
-                width: dp(180)
-                padding: 0
-                MDButton:
-                    style: "filled"
-                    size_hint: None, None
-                    size: dp(140), dp(46)
-                    md_bg_color: 0.11, 0.31, 0.80, 1
-                    on_release: root.regresar()
-                    MDButtonText:
-                        text: "Regresar"
-                        theme_text_color: "Custom"
-                        text_color: 1, 1, 1, 1
+                orientation: "horizontal"
+                size_hint_y: None
+                height: dp(70)
 
-            # Centro
-            AnchorLayout:
-                anchor_x: "center"
-                anchor_y: "center"
-                MDButton:
-                    style: "filled"
+                Widget:
+                Image:
+                    source: "assets/logo_virgilio.png"
                     size_hint: None, None
-                    size: dp(160), dp(46)
-                    md_bg_color: 0.11, 0.31, 0.80, 1
-                    on_release: root.crear_paciente()
-                    MDButtonText:
-                        text: "Crear"
-                        theme_text_color: "Custom"
-                        text_color: 1, 1, 1, 1
+                    size: dp(240), dp(52)
+                    allow_stretch: True
+                    keep_ratio: True
+                    pos_hint: {"center_y": .5}
 
-            # Columna derecha (vacía)
-            MDBoxLayout:
-                size_hint_x: None
-                width: dp(180)
+            # Título
+            MDLabel:
+                text: "NUEVO PACIENTE"
+                bold: True
+                font_size: "20sp"
+                halign: "center"
+                size_hint_y: None
+                height: dp(40)
+                theme_text_color: "Custom"
+                text_color: root._AZUL_BTN
+
+            # ---------- SCROLL + FORM ----------
+            ScrollView:
+                do_scroll_x: False
+                bar_width: dp(6)
+
+                MDBoxLayout:
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: self.minimum_height
+                    padding: dp(8), 0, dp(8), 0
+                    spacing: dp(6)
+
+                    # --- Formulario (altura real del grid) ---
+                    AnchorLayout:
+                        anchor_x: "center"
+                        anchor_y: "top"
+                        size_hint_y: None
+                        height: form_grid.height
+
+                        MDGridLayout:
+                            id: form_grid
+                            cols: 2
+                            spacing: dp(24)
+                            size_hint: None, None
+                            width: min(dp(1100), root.width - dp(120))
+                            height: self.minimum_height
+
+                            # ===== Fila 1: Nombres | Apellidos =====
+                            MDBoxLayout:
+                                orientation: "vertical"
+                                spacing: dp(8)
+                                size_hint: None, None
+                                width: (form_grid.width - dp(24)) / 2
+                                height: self.minimum_height
+                                MDLabel:
+                                    text: "Nombres:"
+                                    theme_text_color: "Secondary"
+                                    size_hint_y: None
+                                    height: dp(22)
+                                MDTextField:
+                                    id: np_nombres
+                                    mode: "outlined"
+
+                            MDBoxLayout:
+                                orientation: "vertical"
+                                spacing: dp(8)
+                                size_hint: None, None
+                                width: (form_grid.width - dp(24)) / 2
+                                height: self.minimum_height
+                                MDLabel:
+                                    text: "Apellidos:"
+                                    theme_text_color: "Secondary"
+                                    size_hint_y: None
+                                    height: dp(22)
+                                MDTextField:
+                                    id: np_apellidos
+                                    mode: "outlined"
+
+                            # ===== Fila 2: Email | Teléfono =====
+                            MDBoxLayout:
+                                orientation: "vertical"
+                                spacing: dp(8)
+                                size_hint: None, None
+                                width: (form_grid.width - dp(24)) / 2
+                                height: self.minimum_height
+                                MDLabel:
+                                    text: "Email:"
+                                    theme_text_color: "Secondary"
+                                    size_hint_y: None
+                                    height: dp(22)
+                                MDTextField:
+                                    id: np_email
+                                    mode: "outlined"
+
+                            MDBoxLayout:
+                                orientation: "vertical"
+                                spacing: dp(8)
+                                size_hint: None, None
+                                width: (form_grid.width - dp(24)) / 2
+                                height: self.minimum_height
+                                MDLabel:
+                                    text: "No. Teléfono:"
+                                    theme_text_color: "Secondary"
+                                    size_hint_y: None
+                                    height: dp(22)
+                                MDTextField:
+                                    id: np_telefono
+                                    mode: "outlined"
+
+                            # ===== Fila 3: Documento | Edad =====
+                            MDBoxLayout:
+                                orientation: "vertical"
+                                spacing: dp(8)
+                                size_hint: None, None
+                                width: (form_grid.width - dp(24)) / 2
+                                height: self.minimum_height
+                                MDLabel:
+                                    text: "N° Documento:"
+                                    theme_text_color: "Secondary"
+                                    size_hint_y: None
+                                    height: dp(22)
+                                MDTextField:
+                                    id: np_documento
+                                    mode: "outlined"
+                                    input_filter: "int"
+
+                            MDBoxLayout:
+                                orientation: "vertical"
+                                spacing: dp(8)
+                                size_hint: None, None
+                                width: (form_grid.width - dp(24)) / 2
+                                height: self.minimum_height
+                                MDLabel:
+                                    text: "Edad:"
+                                    theme_text_color: "Secondary"
+                                    size_hint_y: None
+                                    height: dp(22)
+                                MDTextField:
+                                    id: np_edad
+                                    mode: "outlined"
+                                    input_filter: "int"
+                                    size_hint_x: None
+                                    width: dp(180)
+
+                            # ===== Fila 4: Familiar | Sexo =====
+                            MDBoxLayout:
+                                orientation: "vertical"
+                                spacing: dp(8)
+                                size_hint: None, None
+                                width: (form_grid.width - dp(24)) / 2
+                                height: self.minimum_height
+                                MDLabel:
+                                    text: "Nombre del Familiar:"
+                                    theme_text_color: "Secondary"
+                                    size_hint_y: None
+                                    height: dp(22)
+                                MDTextField:
+                                    id: np_familiar
+                                    mode: "outlined"
+
+                            MDBoxLayout:
+                                orientation: "vertical"
+                                spacing: dp(8)
+                                size_hint: None, None
+                                width: (form_grid.width - dp(24)) / 2
+                                height: self.minimum_height
+                                MDLabel:
+                                    text: "Sexo:"
+                                    theme_text_color: "Secondary"
+                                    size_hint_y: None
+                                    height: dp(22)
+                                # Spinner en azul
+                                Spinner:
+                                    id: np_sexo
+                                    text: "Seleccione sexo"
+                                    values: ["Masculino", "Femenino"]
+                                    size_hint: None, None
+                                    height: dp(48)
+                                    width: dp(260)
+                                    background_normal: ""
+                                    background_color: root._AZUL_BTN
+                                    color: 1, 1, 1, 1
+
+                    # --- Botón CREAR (debajo del formulario) ---
+                    AnchorLayout:
+                        size_hint_y: None
+                        height: dp(84)
+                        anchor_x: "center"
+                        anchor_y: "center"
+                        padding: 0, dp(16), 0, 0  # espacio superior
+
+                        MDButton:
+                            style: "elevated"
+                            theme_bg_color: "Custom"
+                            md_bg_color: root._AZUL_BTN
+                            radius: [dp(14), dp(14), dp(14), dp(14)]
+                            size_hint: None, None
+                            width: dp(190)
+                            height: dp(48)
+                            on_release: root.crear_paciente()
+                            MDButtonText:
+                                text: "Crear"
+                                theme_text_color: "Custom"
+                                text_color: 1, 1, 1, 1
+
+                    # Mensaje de validación (si usas)
+                    AnchorLayout:
+                        size_hint_y: None
+                        height: dp(22)
+                        anchor_x: "center"
+                        anchor_y: "center"
+                        MDLabel:
+                            id: np_msg
+                            text: ""
+                            halign: "center"
+                            theme_text_color: "Error"

@@ -1,7 +1,13 @@
 #:import dp kivy.metrics.dp
+#:import rgba kivy.utils.get_color_from_hex
 
 <Subir_ImagenScreen>:
     name: "carga_imagen"
+
+    # Paleta coherente
+    _AZUL_SIDEBAR: rgba("#1756D0")
+    _AZUL_BOTON:   rgba("#1756D0")
+    _FONDO_APP:    0.97, 0.98, 1, 1
 
     MDBoxLayout:
         orientation: "horizontal"
@@ -11,7 +17,7 @@
             orientation: "vertical"
             size_hint_x: None
             width: dp(196)
-            md_bg_color: 0.11, 0.31, 0.80, 1
+            md_bg_color: root._AZUL_SIDEBAR
             padding: dp(16)
             spacing: dp(12)
 
@@ -34,15 +40,18 @@
                 anchor_x: "center"
                 anchor_y: "bottom"
                 size_hint_y: None
-                height: dp(72)
+                height: dp(64)
 
-                # --- BOTÓN REGRESAR ---
+                # --- BOTÓN REGRESAR (estilo global) ---
                 MDButton:
-                    style: "filled"
-                    size_hint: None, None
-                    width: dp(120)
-                    height: dp(44)
+                    style: "elevated"
+                    theme_bg_color: "Custom"
                     md_bg_color: 1, 1, 1, 1
+                    radius: [14, 14, 14, 14]
+                    size_hint: None, None
+                    width: dp(140)
+                    height: dp(44)
+                    pos_hint: {"center_x": 0.5}
                     on_release: root.volver()
                     MDButtonText:
                         text: "Regresar"
@@ -54,20 +63,21 @@
             id: area
             canvas.before:
                 Color:
-                    rgba: 0.97, 0.98, 1, 1
+                    rgba: root._FONDO_APP
                 Rectangle:
                     size: self.size
                     pos: self.pos
 
+            # Logo (misma posición que otras pantallas)
             Image:
                 source: "assets/logo_virgilio.png"
                 size_hint: None, None
-                size: dp(220), dp(48)
+                size: dp(240), dp(52)
                 allow_stretch: True
                 keep_ratio: True
-                pos_hint: {"right": 0.995, "top": 0.995}
+                pos_hint: {"right": 1, "top": 1}
 
-            # Tarjeta centrada (ligeramente desplazada a la izquierda)
+            # Tarjeta centrada (ligeramente a la izquierda)
             AnchorLayout:
                 anchor_x: "center"
                 anchor_y: "center"
@@ -90,13 +100,15 @@
                         size_hint_y: None
                         height: dp(52)
 
-                        # --- BOTÓN SELECCIONAR ARCHIVO ---
+                        # --- BOTÓN SELECCIONAR ARCHIVO (azul corporativo) ---
                         MDButton:
                             style: "filled"
+                            theme_bg_color: "Custom"
+                            md_bg_color: root._AZUL_BOTON
+                            radius: [14, 14, 14, 14]
                             size_hint: None, None
                             width: dp(210)
                             height: dp(52)
-                            md_bg_color: 0.11, 0.31, 0.80, 1
                             on_release: root.select_file()
                             MDButtonText:
                                 text: "Seleccionar archivo…"
@@ -123,15 +135,18 @@
                     MDBoxLayout:
                         size_hint_y: None
                         height: dp(52)
+
                         Widget:
 
-                        # --- BOTÓN ANALIZAR ---
+                        # --- BOTÓN ANALIZAR (azul corporativo) ---
                         MDButton:
                             style: "filled"
+                            theme_bg_color: "Custom"
+                            md_bg_color: root._AZUL_BOTON
+                            radius: [14, 14, 14, 14]
                             size_hint: None, None
                             width: dp(140)
                             height: dp(46)
-                            md_bg_color: 0.11, 0.31, 0.80, 1
                             on_release: root.empezar_analisis()
                             MDButtonText:
                                 text: "Analizar"

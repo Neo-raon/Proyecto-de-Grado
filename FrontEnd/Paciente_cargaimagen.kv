@@ -1,7 +1,13 @@
 #:import dp kivy.metrics.dp
+#:import rgba kivy.utils.get_color_from_hex
 
 <Paciente_cargaimagenScreen>:
     name: "paciente_cargaimagen"
+
+    # Paleta coherente
+    _AZUL_SIDEBAR: rgba("#1756D0")
+    _AZUL_BOTON:   rgba("#1756D0")
+    _FONDO_APP:    0.97, 0.98, 1, 1
 
     MDBoxLayout:
         orientation: "horizontal"
@@ -11,10 +17,11 @@
             orientation: "vertical"
             size_hint_x: None
             width: dp(196)
-            md_bg_color: 0.11, 0.31, 0.80, 1
+            md_bg_color: root._AZUL_SIDEBAR
             padding: dp(16)
             spacing: dp(12)
 
+            # Título USUARIO
             AnchorLayout:
                 anchor_x: "center"
                 anchor_y: "top"
@@ -23,52 +30,54 @@
                 MDLabel:
                     text: "USUARIO"
                     bold: True
-                    font_size: "18sp"
+                    font_size: "20sp"
                     theme_text_color: "Custom"
                     text_color: 1, 1, 1, 1
                     halign: "center"
 
             Widget:
 
+            # --- Botón Regresar (mismo estilo global) ---
             AnchorLayout:
                 anchor_x: "center"
                 anchor_y: "bottom"
                 size_hint_y: None
-                height: dp(72)
-
-                # --- BOTÓN REGRESAR ---
+                height: dp(64)
                 MDButton:
-                    style: "filled"
-                    size_hint: None, None
-                    width: dp(120)
-                    height: dp(44)
+                    style: "elevated"
+                    theme_bg_color: "Custom"
                     md_bg_color: 1, 1, 1, 1
+                    radius: [14, 14, 14, 14]
+                    size_hint: None, None
+                    width: dp(140)
+                    height: dp(44)
+                    pos_hint: {"center_x": 0.5}
                     on_release: root.regresar()
                     MDButtonText:
                         text: "Regresar"
                         theme_text_color: "Custom"
                         text_color: 0.11, 0.31, 0.80, 1
 
-        # ===== Área blanca =====
+        # ===== Área principal =====
         MDFloatLayout:
             id: area
             canvas.before:
                 Color:
-                    rgba: 0.97, 0.98, 1, 1
+                    rgba: root._FONDO_APP
                 Rectangle:
                     size: self.size
                     pos: self.pos
 
-            # Logo Virgilio perfectamente alineado
+            # Logo Virgilio (alineado igual que las demás pantallas)
             Image:
                 source: "assets/logo_virgilio.png"
                 size_hint: None, None
-                size: dp(220), dp(48)
+                size: dp(240), dp(52)
                 allow_stretch: True
                 keep_ratio: True
-                pos_hint: {"right": 0.995, "top": 0.995}
+                pos_hint: {"right": 1, "top": 1}
 
-            # Columna central (paciente + botón)
+            # Contenido central
             AnchorLayout:
                 anchor_x: "center"
                 anchor_y: "center"
@@ -82,10 +91,10 @@
                     width: dp(560)
                     adaptive_height: True
 
-                    # Título PACIENTE
+                    # Título del paciente
                     MDLabel:
                         id: lbl_paciente
-                        text: "PACIENTE :"
+                        text: "PACIENTE : NEO JAIMES"
                         bold: True
                         font_size: "20sp"
                         halign: "center"
@@ -94,7 +103,7 @@
                         height: dp(46)
                         text_size: self.size
 
-                    # Botón verde vidrioso (card clickeable)
+                    # --- Botón "Cargar imagen" azul corporativo ---
                     AnchorLayout:
                         anchor_x: "center"
                         anchor_y: "center"
@@ -108,7 +117,8 @@
                             width: dp(460)
                             height: dp(130)
                             radius: [dp(26), dp(26), dp(26), dp(26)]
-                            md_bg_color: 0.27, 0.75, 0.23, 0.72   # verde translúcido
+                            theme_bg_color: "Custom"       # habilita color personalizado
+                            md_bg_color: root._AZUL_BOTON  # azul corporativo #1756D0
                             elevation: 4
                             padding: dp(20)
 

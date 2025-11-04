@@ -10,7 +10,7 @@ class PacienteAccionesScreen(MDScreen):
     # Datos que llegan a esta pantalla
     paciente_id = NumericProperty(0)
     paciente_nombre = StringProperty("")   # nombre(s) o nombre completo
-    paciente_doc = StringProperty("")      # <<-- ESTA es la que tienes disponible
+    paciente_doc = StringProperty("")      # documento del paciente
     paciente_edad = StringProperty("")
     paciente_familiar = StringProperty("")
     paciente_sexo = StringProperty("")
@@ -44,6 +44,7 @@ class PacienteAccionesScreen(MDScreen):
         bw = inner / 2.0
         self.buttons_width = max(dp(180), min(dp(340), bw))
 
+    # -------- utilidades de datos --------
     @staticmethod
     def edad_desde_fecha(fecha_str: str) -> int | None:
         if not fecha_str:
@@ -59,6 +60,7 @@ class PacienteAccionesScreen(MDScreen):
 
     # -------- acciones --------
     def ver_tomas_anteriores(self):
+        """Abre la pantalla de tomas anteriores del paciente actual."""
         try:
             scr = self.manager.get_screen("tomas_anteriores")
             scr.set_paciente({
@@ -72,41 +74,48 @@ class PacienteAccionesScreen(MDScreen):
 
     def nueva_toma(self):
         """
-        Navega a la pantalla de carga/analisis y le pasa el paciente seleccionado.
-        Tolera distintos 'name' de la pantalla destino y ausencia de atributos.
+        Navega a la pantalla de carga/análisis y le pasa el paciente seleccionado.
+        Tolera distintos 'name' del screen destino y ausencia de atributos.
         """
-        # 1) Detectar el nombre real del screen de carga
-        names = set(getattr(self.manager, "screen_names", []) or [])
-        candidates = ["carga_imagen", "paciente_carga_imagen", "paciente_cargaimagen"]
-        target_name = next((n for n in candidates if n in names), None)
+        sm = self.manager
+        if sm is None:
+            self._snack("No hay ScreenManager disponible.", 3)
+            return
+
+        # 1) Detectar el nombre real del screen de carga (robusto)
+        candidates = ["paciente_cargaimagen", "paciente_carga_imagen", "carga_imagen"]
+        target_name = next((n for n in candidates if sm.has_screen(n)), None)
         if not target_name:
             self._snack('No encuentro la pantalla de "carga_imagen". Revisa el name: en tu .kv', 4)
-            print("Screens disponibles:", list(names))
+            print("Screens disponibles:", [s.name for s in sm.screens])
             return
 
         # 2) Construir el dict del paciente de forma segura
         paciente = {
             "id": self.paciente_id,
-            "documento": (self.paciente_doc or "").strip(),     # <<-- usamos tu propiedad real
+            "documento": (self.paciente_doc or "").strip(),
             "nombres": (self.paciente_nombre or "").strip(),
-            "apellidos": (getattr(self, "paciente_apellidos", "") or "").strip(),  # opcional
+            "apellidos": (getattr(self, "paciente_apellidos", "") or "").strip(),
             "sexo": (self.paciente_sexo or "").strip(),
         }
 
-        # 3) Pasar el paciente a la pantalla destino (que debe tener set_paciente)
-        scr = self.manager.get_screen(target_name)
+        # 3) Pasar el paciente a la pantalla destino (set_paciente o atributo)
+        scr = sm.get_screen(target_name)
         if hasattr(scr, "set_paciente"):
-            scr.set_paciente(paciente)  # acepta dict (y también (id, nombre) si dejaste compat)
+            scr.set_paciente(paciente)
+        elif hasattr(scr, "paciente"):
+            scr.paciente = paciente
         else:
-            self._snack("La pantalla de carga no expone set_paciente(...)", 3)
+            self._snack("La pantalla de carga no expone set_paciente(...) ni atributo 'paciente'.", 4)
             return
 
         # 4) Navegar
-        self.manager.current = target_name
+        sm.current = target_name
 
         # Aviso amable si no hay documento
         if not paciente["documento"]:
             self._snack("Este paciente no tiene documento cargado. Se pedirá antes de guardar.", 4)
 
     def volver(self):
+        """Vuelve a la pantalla de búsqueda de paciente."""
         self.manager.current = "buscar_paciente"

@@ -4,17 +4,15 @@
 <BaseDatosScreen>:
     name: "base_datos"
 
-    # ====== PALETA ======
     _AZUL: rgba("#1756D0")
-    _VERDE: rgba("#2ECC71")
-    _FONDO: 1,1,1,1
-    _FONDO_APP: rgba("#F3F6FB")
     _GRIS_TXT: rgba("#5F6B7A")
+    _FONDO_APP: rgba("#F7F8FB")  # fondo general claro
 
     MDBoxLayout:
         orientation: "horizontal"
+        md_bg_color: root._FONDO_APP
 
-        # -------- SIDEBAR IZQUIERDA --------
+        # ===== SIDEBAR IZQUIERDA =====
         MDBoxLayout:
             orientation: "vertical"
             size_hint_x: None
@@ -28,100 +26,141 @@
                 bold: True
                 theme_text_color: "Custom"
                 text_color: 1,1,1,1
-                # font_style: "30sp"   # ❌
-                font_size: "30sp"      # ✅ tamaño directo
+                font_size: "30sp"
                 size_hint_y: None
                 height: self.texture_size[1]
 
             Widget:
 
-            # MDFillRoundFlatButton -> MDButton
+            # Botón REGRESAR (blanco, rectangular, texto azul)
             MDButton:
-                style: "filled"  # botón lleno
-                md_bg_color: rgba("#2C6BED")
-                size_hint_x: 1
+                style: "elevated"
+                size_hint: None, None
+                size: dp(170), dp(44)
+                pos_hint: {"center_x": 0.5}
+                md_bg_color: 1, 1, 1, 1
+                radius: [dp(8), dp(8), dp(8), dp(8)]
                 on_release:
-                    app.root.current = "inicio_admin" if app.root.has_screen("inicio_admin") else None
+                    app.root.current = "pantalla_admin" if app.root.has_screen("pantalla_admin") else app.root.current
                 MDButtonText:
-                    text: "Cerrar sesión"
+                    text: "Regresar"
                     theme_text_color: "Custom"
-                    text_color: 1,1,1,1
+                    text_color: root._AZUL
 
-        # -------- CONTENIDO PRINCIPAL --------
+        # ===== CONTENIDO PRINCIPAL =====
         MDBoxLayout:
             orientation: "vertical"
-            md_bg_color: root._FONDO_APP
             padding: dp(24), dp(24)
-            spacing: dp(16)
+            spacing: dp(10)
+            md_bg_color: root._FONDO_APP
 
-            # Header
-            MDBoxLayout:
+            # Título centrado (pill)
+            AnchorLayout:
                 size_hint_y: None
-                height: dp(56)
-                padding: 0, 0, 0, 0
+                height: dp(78)
+                anchor_x: "center"
+                anchor_y: "center"
 
-                MDLabel:
-                    text: "BASE DE DATOS"
-                    bold: True
-                    theme_text_color: "Custom"
-                    text_color: 0,0,0,1
-                    # font_style: "20sp"  # ❌
-                    font_size: "20sp"     # ✅
-                    halign: "center"
+                MDCard:
+                    size_hint: None, None
+                    width: dp(420)
+                    height: dp(56)
+                    radius: [dp(14), dp(14), dp(14), dp(14)]
+                    md_bg_color: rgba("#E7E5EE")
+                    elevation: 0
+                    MDLabel:
+                        text: "LISTADO"
+                        halign: "center"
+                        valign: "center"
+                        bold: True
+                        theme_text_color: "Custom"
+                        text_color: 0,0,0,1
+                        font_size: "18sp"
 
-                MDLabel:
-                    text: " "
-                    size_hint_x: None
-                    width: 0
-
-            # Card contenedora de la tabla
+            # Recuadro / tabla
             MDCard:
-                id: card_tabla
-                radius: [dp(20), dp(20), dp(20), dp(20)]  # ✅ lista de 4
-                elevation: 3
-                md_bg_color: root._FONDO
-                padding: dp(12)
-                spacing: dp(12)
+                size_hint: None, None
+                width: dp(1100)
+                height: dp(520)
+                pos_hint: {"center_x": 0.5}
+                radius: [dp(16), dp(16), dp(16), dp(16)]
+                md_bg_color: rgba("#ECEBF1")   # más claro
+                elevation: 0
+                padding: dp(14)
+                spacing: dp(8)
 
                 MDBoxLayout:
-                    id: tabla_box
                     orientation: "vertical"
+                    spacing: dp(6)
 
-                    # Barra superior de la card (opcional: buscador)
-                    MDBoxLayout:
-                        size_hint_y: None
+                    # NOTA: el encabezado de columnas lo pinta Python en _render()
+                    # para alinear con la columna de checkboxes (CB_WIDTH).
+                    # Aquí sólo va el body + buscador.
+
+                    # Cuerpo con scroll (encabezado + filas dibujados por Python)
+                    ScrollView:
+                        id: sv
+                        do_scroll_x: False
+                        bar_width: dp(6)
+
+                        AnchorLayout:
+                            anchor_x: "center"
+                            anchor_y: "top"
+                            size_hint_y: None
+                            height: max(tabla_box.height, sv.height)
+
+                            MDBoxLayout:
+                                id: tabla_box
+                                size_hint: None, None
+                                width: dp(1100) - dp(28)
+                                height: self.minimum_height
+                                orientation: "vertical"
+                                padding: dp(12), dp(6), dp(12), dp(6)
+                                spacing: dp(6)
+
+                    # Buscador abajo, ancho completo
+                    MDCard:
+                        size_hint: None, None
+                        width: dp(1100) - dp(28)
                         height: dp(48)
-                        padding: dp(8), 0
-                        spacing: dp(8)
+                        pos_hint: {"center_x": 0.5}
+                        md_bg_color: 1,1,1,1
+                        elevation: 0
+                        padding: dp(10), 0
+                        radius: [dp(8), dp(8), dp(8), dp(8)]
 
-                        MDIcon:
-                            icon: "database-outline"
-                            theme_text_color: "Custom"
-                            text_color: root._GRIS_TXT
+                        MDBoxLayout:
+                            orientation: "horizontal"
+                            spacing: dp(8)
+                            MDIcon:
+                                icon: "magnify"
+                                theme_text_color: "Custom"
+                                text_color: root._GRIS_TXT
+                                size_hint_x: None
+                                width: dp(28)
+                            MDTextField:
+                                id: txt_buscar
+                                hint_text: "Buscar por nombre o documento"
+                                mode: "outlined"
+                                size_hint_x: 1
+                                on_text: root.filtrar(self.text)
 
-                        MDTextField:
-                            id: txt_buscar
-                            hint_text: "Buscar paciente"
-                            mode: "outlined"      # ✅ en v2: "outlined" o "filled"
-                            size_hint_x: 1
-                            on_text: app.root.get_screen("base_datos").filtrar(self.text)
-
-                    # La tabla se inyecta por código aquí:
-                    Widget:
-                        id: tabla_placeholder
-
-            # Botón eliminar (centrado)
-            MDBoxLayout:
+            # Botón eliminar (azul columna izquierda)
+            AnchorLayout:
                 size_hint_y: None
-                height: dp(72)
+                height: dp(88)
+                anchor_x: "center"
+                anchor_y: "center"
 
-                # MDFillRoundFlatButton -> MDButton
                 MDButton:
-                    style: "filled"
-                    md_bg_color: root._VERDE
-                    pos_hint: {"center_x": .5}
-                    on_release: app.root.get_screen("base_datos").eliminar_seleccionados()
+                    style: "elevated"
+                    theme_bg_color: "Custom"      # <- clave para usar tu color
+                    md_bg_color: rgba("#1756D0")  # azul de la barra izquierda
+                    radius: [18, 18, 18, 18]
+                    size_hint_x: None
+                    width: dp(260)
+                    on_release: root.eliminar_seleccionados()
                     MDButtonText:
-                        text: "Eliminar"
+                        text: "Eliminar seleccionados"
                         theme_text_color: "Custom"
-                        text_color: 1,1,1,1
+                        text_color: 1, 1, 1, 1

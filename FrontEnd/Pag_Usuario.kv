@@ -1,6 +1,6 @@
 #:import dp kivy.metrics.dp
 #:import rgba kivy.utils.get_color_from_hex
-#:import MDIcon kivymd.uix.label.MDIcon
+#:import Window kivy.core.window.Window
 
 <Pag_UsuarioScreen>:
     name: "usuario_home"
@@ -25,48 +25,44 @@
             padding: dp(16), dp(24)
             spacing: dp(16)
 
-            # Título centrado y más grande
             MDLabel:
-                id: lbl_titulo
                 text: "USUARIO"
                 bold: True
-                font_size: "28sp"
+                font_size: "300sp"
                 halign: "center"
-                size_hint_x: 1
-                theme_text_color: "Custom"
-                text_color: 1, 1, 1, 1
                 size_hint_y: None
                 height: self.texture_size[1]
+                theme_text_color: "Custom"
+                text_color: 1, 1, 1, 1
 
             Widget:
 
-            # --- BOTÓN CERRAR SESIÓN ---
             MDButton:
                 style: "elevated"
                 size_hint: None, None
                 size: dp(170), dp(44)
                 pos_hint: {"center_x": 0.5}
-                md_bg_color: 1, 1, 1, 1          # fondo blanco
-                radius: [dp(8), dp(8), dp(8), dp(8)]  # más rectangular
+                md_bg_color: 1, 1, 1, 1
+                radius: [dp(8), dp(8), dp(8), dp(8)]
                 on_release: root.cerrar_sesion()
                 MDButtonText:
                     text: "Cerrar sesión"
                     theme_text_color: "Custom"
-                    text_color: 0.11, 0.31, 0.80, 1  # azul
+                    text_color: 0.11, 0.31, 0.80, 1
 
         # -------- CONTENIDO PRINCIPAL --------
         MDBoxLayout:
             orientation: "vertical"
             md_bg_color: root._FONDO_APP
-            padding: dp(40)
-            spacing: dp(20)
+            padding: dp(32)
+            spacing: dp(16)
 
-            # Barra superior (solo logo)
+            # Barra superior con logo (no afecta centrado de las cards)
             MDBoxLayout:
                 orientation: "horizontal"
                 size_hint_y: None
-                height: dp(70)
-                padding: 0, dp(10)
+                height: dp(64)
+                padding: 0, dp(8)
                 spacing: dp(10)
 
                 Widget:
@@ -82,72 +78,77 @@
             AnchorLayout:
                 anchor_x: "center"
                 anchor_y: "center"
+                size_hint: 1, 1
+                padding: dp(8)
 
-                MDBoxLayout:
-                    orientation: "horizontal" if root.width > dp(900) else "vertical"
-                    spacing: dp(60) if root.width > dp(900) else dp(30)
-                    adaptive_size: True
-                    pos_hint: {"center_x": 0.58}
-                    padding: dp(10)
+                MDGridLayout:
+                    id: grid_cards
+                    cols: 2 if Window.width > dp(1100) else 1
+                    size_hint: None, None
+                    # ¡Clave! que tome su ancho/alto mínimo y se centre
+                    width: self.minimum_width
+                    height: self.minimum_height
+                    spacing: dp(24) if Window.width > dp(1100) else dp(16)
+                    padding: dp(8)
 
-                    # Card: Nuevo Paciente
                     HoverCard:
                         icon_name: "account-plus"
                         title: "Nuevo paciente"
                         subtitle: "Registrar un nuevo paciente"
                         on_release: root.ir_nuevo_paciente()
 
-                    # Card: Buscar Paciente
                     HoverCard:
                         icon_name: "account-search"
                         title: "Buscar paciente"
-                        subtitle: "Consultar o actualizar datos"
+                        subtitle: "Consultar pacientes"
                         on_release: root.ir_buscar_paciente()
 
             Widget:
 
 
-# ------- PLANTILLA DE CARD (SIN BoxShadow) -------
+# ------- PLANTILLA DE CARD (compacta, ícono grande) -------
 <HoverCard@MDCard>:
     icon_name: ""
     title: ""
     subtitle: ""
-    on_release: None
-    size_hint: None, None
-    size: dp(360), dp(240)                  # más grande
-    radius: [dp(22), dp(22), dp(22), dp(22)]
-    elevation: 4
-    md_bg_color: 1, 1, 1, 1
     ripple_behavior: True
+    elevation: 3
+    radius: [dp(18), dp(18), dp(18), dp(18)]
+    size_hint: None, None
+    # Cards más pequeñas y consistentes
+    width: dp(370) if Window.width > dp(1100) else dp(380)
+    height: dp(210)
+    md_bg_color: 1, 1, 1, 1
 
     MDBoxLayout:
         orientation: "vertical"
-        padding: dp(22)
+        padding: dp(20)
         spacing: dp(12)
 
+        # Ícono GRANDE 
         AnchorLayout:
             size_hint_y: None
-            height: dp(110)                 # más alto para icono grande
+            height: dp(90)
             anchor_x: "center"
             anchor_y: "center"
 
             MDIcon:
                 icon: root.icon_name
-                font_size: "90sp"           # icono más grande
+                font_size: "100sp"
                 theme_text_color: "Custom"
                 text_color: rgba("#2ECC71")
 
         MDLabel:
             text: root.title
-            font_size: "22sp"               # título más grande
+            halign: "center"
             bold: True
             theme_text_color: "Custom"
             text_color: rgba("#1E1F24")
-            halign: "center"
+            font_size: "20sp"
 
         MDLabel:
             text: root.subtitle
-            font_size: "16sp"               # subtítulo más grande
+            halign: "center"
             theme_text_color: "Custom"
             text_color: rgba("#6B7280")
-            halign: "center"
+            font_size: "15sp"

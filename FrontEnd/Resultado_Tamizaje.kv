@@ -1,7 +1,6 @@
-# FrontEnd/Resultado_Tamizaje.kv
 #:import dp kivy.metrics.dp
+#:import rgba kivy.utils.get_color_from_hex
 
-# ---- Separador personalizado (1px) ----
 <Separator1px@Widget>:
     size_hint_y: None
     height: dp(1)
@@ -15,41 +14,65 @@
 <Resultados_tamizajeScreen>:
     name: "resultados_tamizaje"
 
+    _AZUL_BOTON: rgba("#1756D0")
+    _FONDO: 0.97, 0.98, 1, 1
+
     MDFloatLayout:
-        # Fondo blanco de la pantalla
         canvas.before:
             Color:
-                rgba: 1, 1, 1, 1
+                rgba: root._FONDO
             Rectangle:
                 pos: self.pos
                 size: self.size
 
-        # CONTENEDOR IZQUIERDO: imágenes grandes
+        # ===== IZQUIERDA: una sola imagen =====
         MDCard:
+            id: card_izq
             size_hint: .60, None
             height: dp(560)
             radius: [dp(18), dp(18), dp(18), dp(18)]
             elevation: 3
-            pos_hint: {"center_y": .54, "x": .04}
-            padding: dp(10)
+            pos_hint: {"center_y": .56, "x": .04}
             md_bg_color: 1, 1, 1, 1
+            padding: dp(14)
 
             FitImage:
-                id: img_result
+                id: img_panel
                 source: ""
                 keep_ratio: True
                 allow_stretch: True
 
-        # CONTENEDOR DERECHO: diagnóstico + ISNT + gráfico + cumplimiento
+        # ===== Botón Agregar observación (centrado bajo el card izquierdo) =====
+        AnchorLayout:
+            anchor_x: "center"
+            anchor_y: "bottom"
+            size_hint: None, None
+            size: dp(260), dp(56)
+            # Centro aproximado del card (.04 + .60/2 = .34)
+            pos_hint: {"center_x": .34, "y": .04}
+            MDButton:
+                style: "filled"
+                theme_bg_color: "Custom"
+                md_bg_color: root._AZUL_BOTON
+                radius: [14, 14, 14, 14]
+                size_hint: None, None
+                size: dp(210), dp(46)
+                on_release: root.nuevo_analisis()
+                MDButtonText:
+                    text: "Agregar observación"
+                    theme_text_color: "Custom"
+                    text_color: 1, 1, 1, 1
+
+        # ===== DERECHA: datos / ISNT / gráfico / cumplimiento =====
         MDCard:
             size_hint: .30, None
             height: dp(560)
             radius: [dp(18), dp(18), dp(18), dp(18)]
             elevation: 3
-            pos_hint: {"center_y": .54, "right": .96}
-            padding: dp(18)
+            pos_hint: {"center_y": .56, "right": .96}
+            padding: dp(16)
             orientation: "vertical"
-            spacing: dp(10)
+            spacing: dp(8)
             md_bg_color: 1, 1, 1, 1
 
             MDLabel:
@@ -58,69 +81,68 @@
                 bold: True
                 halign: "left"
                 size_hint_y: None
-                height: dp(28)
+                height: dp(26)
 
             MDLabel:
                 id: lbl_paciente
-                text: "Paciente: — | Doc: —"
+                text: "Paciente: —  |  Doc: —"
                 theme_text_color: "Secondary"
                 size_hint_y: None
-                height: dp(24)
+                height: dp(22)
                 halign: "left"
 
             Separator1px:
 
+            # El color lo sobreescribimos desde Python
             MDLabel:
                 id: lbl_diag
                 text: "Diagnóstico IA: —"
                 size_hint_y: None
-                height: dp(26)
+                height: dp(24)
                 halign: "left"
+                theme_text_color: "Custom"
+                text_color: 0, 0, 0, 1
 
             MDLabel:
                 text: "Regla ISNT (valores)"
                 bold: True
                 size_hint_y: None
-                height: dp(24)
+                height: dp(22)
                 halign: "left"
 
-            # Valores ISNT en columna
             MDLabel:
                 id: lbl_isnt_vals
                 text: "I: —\nS: —\nN: —\nT: —"
                 theme_text_color: "Secondary"
                 size_hint_y: None
-                height: dp(78)
+                height: dp(74)
                 halign: "left"
 
             MDLabel:
                 text: "Regla ISNT"
                 bold: True
                 size_hint_y: None
-                height: dp(24)
+                height: dp(22)
                 halign: "left"
 
-            # Gráfico de barras
             FitImage:
                 id: img_barh
                 source: ""
                 keep_ratio: True
                 allow_stretch: True
                 size_hint_y: None
-                height: dp(180)
+                height: dp(170)
 
             Separator1px:
 
             MDBoxLayout:
                 size_hint_y: None
-                height: dp(28)
+                height: dp(26)
                 spacing: dp(8)
-
                 MDLabel:
                     text: "Cumplimiento ISNT:"
                     bold: True
                     halign: "left"
-
                 MDLabel:
                     id: lbl_cumpl
                     text: "—"
@@ -129,29 +151,17 @@
 
             Widget:
 
-            # Botonera
             MDBoxLayout:
                 adaptive_height: True
-                spacing: dp(12)
+                spacing: dp(10)
 
-                # Agregar observación
                 MDButton:
                     style: "filled"
+                    theme_bg_color: "Custom"
+                    md_bg_color: root._AZUL_BOTON
+                    radius: [14, 14, 14, 14]
                     size_hint: None, None
-                    size: dp(190), dp(46)
-                    md_bg_color: 0.11, 0.31, 0.80, 1
-                    on_release: root.nuevo_analisis()
-                    MDButtonText:
-                        text: "Agregar observación"
-                        theme_text_color: "Custom"
-                        text_color: 1, 1, 1, 1
-
-                # Guardar (MySQL + PDF)
-                MDButton:
-                    style: "filled"
-                    size_hint: None, None
-                    size: dp(140), dp(46)
-                    md_bg_color: 0.11, 0.60, 0.20, 1
+                    size: dp(140), dp(44)
                     on_release: root.guardar_resultado()
                     MDButtonText:
                         text: "Guardar"
@@ -160,15 +170,15 @@
 
                 Widget:
 
-                # Regresar
                 MDButton:
                     style: "filled"
+                    theme_bg_color: "Custom"
+                    md_bg_color: root._AZUL_BOTON
+                    radius: [14, 14, 14, 14]
                     size_hint: None, None
-                    size: dp(140), dp(46)
-                    md_bg_color: 0.75, 0.75, 0.75, 1
+                    size: dp(140), dp(44)
                     on_release: root.regresar()
                     MDButtonText:
                         text: "Regresar"
                         theme_text_color: "Custom"
-                        text_color: 0.11, 0.31, 0.80, 1
-
+                        text_color: 1, 1, 1, 1

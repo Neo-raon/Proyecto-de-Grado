@@ -1,121 +1,127 @@
 #:import dp kivy.metrics.dp
+#:import rgba kivy.utils.get_color_from_hex
 
 <Buscar_PacienteScreen>:
     name: "buscar_paciente"
 
+    # Paleta
+    _AZUL_SIDEBAR: rgba("#1756D0")
+    _AZUL_BOTON:   rgba("#1756D0")
+    _FONDO_APP:    0.97, 0.98, 1, 1
+
     MDBoxLayout:
         orientation: "horizontal"
 
-        # ===== Barra azul lateral =====
+        # ===== Sidebar azul =====
         MDBoxLayout:
             orientation: "vertical"
             size_hint_x: None
             width: dp(196)
-            md_bg_color: 0.11, 0.31, 0.80, 1
-            padding: dp(16)
+            md_bg_color: root._AZUL_SIDEBAR
+            padding: dp(16), dp(24)
             spacing: dp(12)
 
             MDLabel:
                 text: "USUARIO"
-                font_size: "18sp"
                 bold: True
+                font_size: "20sp"
+                halign: "center"
                 theme_text_color: "Custom"
-                text_color: 1,1,1,1
+                text_color: 1, 1, 1, 1
                 size_hint_y: None
-                height: dp(48)
-                halign: "left"
-                valign: "center"
+                height: dp(28)
 
             Widget:
 
-            # --- BOTÓN REGRESAR ---
+            # Botón Regresar
             MDButton:
-                style: "filled"
-                size_hint_y: None
+                style: "elevated"
+                theme_bg_color: "Custom"
+                md_bg_color: 1, 1, 1, 1
+                radius: [14, 14, 14, 14]
+                size_hint: None, None
                 height: dp(44)
+                width: dp(140)
+                pos_hint: {"center_x": 0.5}
                 on_release: root.regresar()
-                md_bg_color: 1,1,1,1
                 MDButtonText:
                     text: "Regresar"
                     theme_text_color: "Custom"
                     text_color: 0.11, 0.31, 0.80, 1
 
-        # ===== Área principal (blanca) =====
+        # ===== Área principal =====
         MDFloatLayout:
             canvas.before:
                 Color:
-                    rgba: 0.97, 0.98, 1, 1
+                    rgba: root._FONDO_APP
                 Rectangle:
                     size: self.size
                     pos: self.pos
 
-            # Logo arriba derecha
-            AnchorLayout:
-                anchor_x: "right"
-                anchor_y: "top"
-                size_hint: 1, 1
-                padding: dp(24), dp(16), dp(24), 0
-                Image:
-                    source: "assets/logo_virgilio.png"
-                    size_hint: None, None
-                    size: dp(210), dp(46)
-                    allow_stretch: True
-                    keep_ratio: True
+            # --- Logo arriba derecha pegado a la esquina ---
+            Image:
+                source: "assets/logo_virgilio.png"
+                size_hint: None, None
+                size: dp(240), dp(52)
+                allow_stretch: True
+                keep_ratio: True
+                pos_hint: {"right": 1, "top": 1}  # pegado totalmente arriba a la derecha
+                padding: 0
 
-            # --- Buscador (CENTRADO) ---
+            # --- Buscador (centrado verticalmente en el área blanca) ---
             AnchorLayout:
                 anchor_x: "center"
                 anchor_y: "top"
-                pos_hint: {"center_x": 0.5, "top": 0.68}
+                pos_hint: {"center_x": 0.5, "top": 0.68}   # ajusta 0.68 ↑ o ↓ según preferencia
                 size_hint: None, None
-                size: dp(900), dp(56)
+                size: dp(980), dp(56)
 
                 MDBoxLayout:
                     orientation: "horizontal"
                     spacing: dp(14)
                     size_hint: None, None
-                    size: dp(900), dp(56)
+                    size: dp(980), dp(56)
 
                     MDTextField:
                         id: txt_buscar
-                        hint_text: "Nombre, documento..."
                         mode: "outlined"
-                        icon_left: "magnify"
-                        font_size: "18sp"
-                        text_color: 0, 0, 0, 1
-                        current_hint_text_color: .75, .75, .85, 1
-                        line_color_normal: 0.11, 0.31, 0.80, 1
-                        line_color_focus: 0.11, 0.31, 0.80, 1
                         size_hint_x: 1
                         height: dp(56)
+                        line_color_normal: 0.09, 0.34, 0.82, 1
+                        line_color_focus: 0.09, 0.34, 0.82, 1
                         on_text: root.on_text_change(self.text)
+                        MDTextFieldLeadingIcon:
+                            icon: "magnify"
+                        MDTextFieldHintText:
+                            text: "Buscar por nombre o N.º de documento"
 
-                    # --- BOTÓN BUSCAR ---
+                    # Botón Buscar (azul)
                     MDButton:
                         style: "filled"
+                        theme_bg_color: "Custom"
+                        md_bg_color: root._AZUL_BOTON
+                        radius: [14, 14, 14, 14]
                         size_hint: None, None
                         size: dp(140), dp(56)
-                        md_bg_color: 0.11, 0.31, 0.80, 1
                         on_release: root.buscar_btn()
                         MDButtonText:
                             text: "Buscar"
                             theme_text_color: "Custom"
                             text_color: 1, 1, 1, 1
 
-            # --- Resultados ---
+            # --- Resultados debajo del buscador ---
             AnchorLayout:
                 anchor_x: "center"
                 anchor_y: "top"
-                pos_hint: {"center_x": 0.5, "top": 0.54}
+                pos_hint: {"center_x": 0.5, "top": 0.55}
                 size_hint: None, None
-                size: dp(900), dp(340 if root.mostrar_resultados else 0)
+                size: dp(980), dp(340 if root.mostrar_resultados else 0)
 
                 MDCard:
                     size_hint: None, None
-                    width: dp(900)
+                    width: dp(980)
                     height: dp(340) if root.mostrar_resultados else 0
                     radius: [dp(16), dp(16), dp(16), dp(16)]
-                    shadow_radius: [0, 0, 0, 0]
                     elevation: 4 if root.mostrar_resultados else 0
                     md_bg_color: 1, 1, 1, 1
                     opacity: 1 if root.mostrar_resultados else 0
