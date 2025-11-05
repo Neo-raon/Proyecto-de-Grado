@@ -1,232 +1,262 @@
-#:import dp kivy.metrics.dp 
+#:import dp kivy.metrics.dp
 
 <Crear_UsuarioScreen>:
     name: "crear_usuario"
 
-    MDBoxLayout:
-        orientation: "vertical"
-        canvas.before:
-            Color:
-                rgba: 1, 1, 1, 1
-            Rectangle:
-                size: self.size
-                pos: self.pos
+    # --- Paleta igual a Nuevo_Paciente ---
+    _AZUL_SIDEBAR: 0.09, 0.34, 0.82, 1   # #1756D0
+    _AZUL_BTN:     0.09, 0.34, 0.82, 1   # #1756D0
+    _FONDO_APP:    0.95, 0.97, 0.98, 1
 
-        # ---------- BARRA SUPERIOR ----------
+    MDBoxLayout:
+        orientation: "horizontal"
+
+        # ---------- COLUMNA AZUL IZQUIERDA ----------
         MDBoxLayout:
-            orientation: "horizontal"
-            size_hint_y: None
-            height: dp(96)
-            padding: dp(24), 0
+            orientation: "vertical"
+            size_hint_x: None
+            width: dp(200)
+            md_bg_color: root._AZUL_SIDEBAR
+            padding: dp(16), dp(24)
             spacing: dp(16)
-            md_bg_color: 1, 1, 1, 1
 
             MDLabel:
                 text: "ADMINISTRADOR"
                 bold: True
-                font_size: "20sp"     # (antes H5)
-                halign: "left"
-                valign: "center"
-                size_hint_x: .35
+                font_size: "22sp"
+                halign: "center"
+                theme_text_color: "Custom"
+                text_color: 1, 1, 1, 1
+                size_hint_y: None
+                height: self.texture_size[1]
 
             Widget:
-                size_hint_x: .35
 
-            Image:
-                source: "assets/logo_virgilio.png"
-                size_hint: None, None
-                size: dp(210), dp(46)
-                allow_stretch: True
-                keep_ratio: True
-                pos_hint: {"center_y": 0.5}
-
-        # ---------- TÍTULO ----------
-        MDLabel:
-            text: "CREAR USUARIO"
-            bold: True
-            font_size: "24sp"        # (antes H4)
-            size_hint_y: None
-            height: dp(64)
-            halign: "center"
-            valign: "center"
-            theme_text_color: "Custom"
-            text_color: 0.11, 0.31, 0.80, 1
-
-        # ---------- FORMULARIO ----------
-        AnchorLayout:
-            anchor_x: "center"
-            anchor_y: "top"
-
-            MDBoxLayout:
-                orientation: "vertical"
-                size_hint: None, None
-                width: dp(980)
-                height: self.minimum_height
-                padding: 0, dp(4), 0, dp(24)
-
-                GridLayout:
-                    id: grid_form
-                    cols: 2
-                    spacing: dp(60), dp(14)
-                    size_hint: None, None
-                    width: dp(980)
-                    row_force_default: True
-                    row_default_height: dp(92)
-                    col_force_default: True
-                    col_default_width: dp(440)
-                    height: self.minimum_height
-
-                    # ===== Fila 1: Nombres / Apellidos =====
-                    MDBoxLayout:
-                        orientation: "vertical"
-                        spacing: dp(10)
-                        MDLabel:
-                            text: "Nombres:"
-                            theme_text_color: "Custom"
-                            text_color: 0.45, 0.45, 0.45, 1
-                            size_hint_y: None
-                            height: dp(20)
-                        MDTextField:
-                            id: txt_nombres
-                            hint_text: "Enter your name.."
-                            mode: "outlined"         # ← OBLIGATORIO
-                            size_hint_y: None
-                            height: dp(48)
-
-                    MDBoxLayout:
-                        orientation: "vertical"
-                        spacing: dp(10)
-                        MDLabel:
-                            text: "Apellidos:"
-                            theme_text_color: "Custom"
-                            text_color: 0.45, 0.45, 0.45, 1
-                            size_hint_y: None
-                            height: dp(20)
-                        MDTextField:
-                            id: txt_apellidos
-                            hint_text: "Enter your name.."
-                            mode: "outlined"         # ← OBLIGATORIO
-                            size_hint_y: None
-                            height: dp(48)
-
-                    # ===== Fila 2: Email / Documento =====
-                    MDBoxLayout:
-                        orientation: "vertical"
-                        spacing: dp(10)
-                        MDLabel:
-                            text: "Email :"
-                            theme_text_color: "Custom"
-                            text_color: 0.45, 0.45, 0.45, 1
-                            size_hint_y: None
-                            height: dp(20)
-                        MDTextField:
-                            id: txt_email
-                            hint_text: "info@xyz.com"
-                            mode: "outlined"         # ← OBLIGATORIO
-                            size_hint_y: None
-                            height: dp(48)
-
-                    MDBoxLayout:
-                        orientation: "vertical"
-                        spacing: dp(10)
-                        MDLabel:
-                            text: "No. Documento :"
-                            theme_text_color: "Custom"
-                            text_color: 0.45, 0.45, 0.45, 1
-                            size_hint_y: None
-                            height: dp(20)
-                        MDTextField:
-                            id: txt_documento
-                            hint_text: "ej: 10958 55800"
-                            mode: "outlined"         # ← OBLIGATORIO
-                            size_hint_y: None
-                            height: dp(48)
-                            input_filter: "int"
-
-                    # ===== Fila 3: Password / Especialidad =====
-                    MDBoxLayout:
-                        orientation: "vertical"
-                        spacing: dp(10)
-                        MDLabel:
-                            text: "Password :"
-                            theme_text_color: "Custom"
-                            text_color: 0.45, 0.45, 0.45, 1
-                            size_hint_y: None
-                            height: dp(20)
-                        MDTextField:
-                            id: txt_password
-                            hint_text: "xxxxxxxx"
-                            password: True
-                            mode: "outlined"         # ← OBLIGATORIO
-                            size_hint_y: None
-                            height: dp(48)
-
-                    MDBoxLayout:
-                        orientation: "vertical"
-                        spacing: dp(10)
-                        MDLabel:
-                            text: "Especialidad :"
-                            theme_text_color: "Custom"
-                            text_color: 0.45, 0.45, 0.45, 1
-                            size_hint_y: None
-                            height: dp(20)
-
-                        Spinner:
-                            id: sp_especialidad
-                            text: "Seleccione especialidad"
-                            values: ["Oftalmólogo", "Optómetra"]
-                            size_hint: None, None
-                            size: dp(440), dp(48)  # mismo ancho que textfields
-                            background_normal: ""
-                            background_color: 0.11, 0.31, 0.80, 1
-                            color: 1, 1, 1, 1
-                            font_size: "15sp"
-
-                    # ===== Fila 4: Confirm Password / (vacío) =====
-                    MDBoxLayout:
-                        orientation: "vertical"
-                        spacing: dp(10)
-                        MDLabel:
-                            text: "Confirm Password :"
-                            theme_text_color: "Custom"
-                            text_color: 0.45, 0.45, 0.45, 1
-                            size_hint_y: None
-                            height: dp(20)
-                        MDTextField:
-                            id: txt_confirm
-                            hint_text: "xxxxxxxx"
-                            password: True
-                            mode: "outlined"         # ← OBLIGATORIO
-                            size_hint_y: None
-                            height: dp(48)
-
-                    Widget:
-
-                # ---------- BOTÓN CREAR CENTRADO ----------
-                AnchorLayout:
-                    size_hint_y: None
-                    height: dp(80)
-                    anchor_x: "center"
-                    anchor_y: "center"
-
-                    MDButton:
-                        style: "filled"                 # ← Recomendado MD3 (antes MDRaisedButton)
-                        size_hint: None, None
-                        size: dp(440), dp(48)           # igual a inputs
-                        on_release: root.crear_usuario()
-                        MDButtonText:
-                            text: "Crear"
-
-        # ---------- BOTÓN REGRESAR FIJO, ABAJO-IZQUIERDA ----------
-        AnchorLayout:
-            anchor_x: "left"
-            anchor_y: "bottom"
-            padding: dp(24), dp(20)
-
+            # Botón REGRESAR (mismo estilo cerrar sesión)
             MDButton:
-                style: "filled"                         # ← Recomendado MD3 (antes MDRaisedButton)
+                style: "elevated"
                 size_hint: None, None
-                size: dp(440), dp(48)
+                size: dp(170), dp(44)
+                pos_hint: {"center_x": 0.5}
+                md_bg_color: 1, 1, 1, 1
+                radius: [dp(8), dp(8), dp(8), dp(8)]
                 on_release: root.regresar()
                 MDButtonText:
                     text: "Regresar"
+                    theme_text_color: "Custom"
+                    text_color: root._AZUL_SIDEBAR
+
+        # ---------- CONTENIDO PRINCIPAL ----------
+        MDBoxLayout:
+            orientation: "vertical"
+            md_bg_color: root._FONDO_APP
+            padding: dp(28), dp(18), dp(28), dp(24)
+            spacing: dp(10)
+
+            # Barra superior (logo)
+            MDBoxLayout:
+                orientation: "horizontal"
+                size_hint_y: None
+                height: dp(70)
+
+                Widget:
+                Image:
+                    source: "assets/logo_virgilio.png"
+                    size_hint: None, None
+                    size: dp(240), dp(52)
+                    allow_stretch: True
+                    keep_ratio: True
+                    pos_hint: {"center_y": .5}
+
+            # Título
+            MDLabel:
+                text: "CREAR USUARIO"
+                bold: True
+                font_size: "20sp"
+                halign: "center"
+                size_hint_y: None
+                height: dp(40)
+                theme_text_color: "Custom"
+                text_color: root._AZUL_BTN
+
+            # ---------- SCROLL + FORM ----------
+            ScrollView:
+                do_scroll_x: False
+                bar_width: dp(6)
+
+                MDBoxLayout:
+                    orientation: "vertical"
+                    size_hint_y: None
+                    height: self.minimum_height
+                    padding: dp(8), 0, dp(8), 0
+                    spacing: dp(6)
+
+                    # --- Formulario centrado ---
+                    AnchorLayout:
+                        anchor_x: "center"
+                        anchor_y: "top"
+                        size_hint_y: None
+                        height: form_grid.height
+
+                        MDGridLayout:
+                            id: form_grid
+                            cols: 2
+                            spacing: dp(24)
+                            size_hint: None, None
+                            width: min(dp(1100), root.width - dp(120))
+                            height: self.minimum_height
+
+                            # ===== Fila 1: Nombres | Apellidos =====
+                            MDBoxLayout:
+                                orientation: "vertical"
+                                spacing: dp(8)
+                                size_hint: None, None
+                                width: (form_grid.width - dp(24)) / 2
+                                height: self.minimum_height
+                                MDLabel:
+                                    text: "Nombres:"
+                                    theme_text_color: "Secondary"
+                                    size_hint_y: None
+                                    height: dp(22)
+                                MDTextField:
+                                    id: txt_nombres
+                                    mode: "outlined"
+
+                            MDBoxLayout:
+                                orientation: "vertical"
+                                spacing: dp(8)
+                                size_hint: None, None
+                                width: (form_grid.width - dp(24)) / 2
+                                height: self.minimum_height
+                                MDLabel:
+                                    text: "Apellidos:"
+                                    theme_text_color: "Secondary"
+                                    size_hint_y: None
+                                    height: dp(22)
+                                MDTextField:
+                                    id: txt_apellidos
+                                    mode: "outlined"
+
+                            # ===== Fila 2: Email | Documento =====
+                            MDBoxLayout:
+                                orientation: "vertical"
+                                spacing: dp(8)
+                                size_hint: None, None
+                                width: (form_grid.width - dp(24)) / 2
+                                height: self.minimum_height
+                                MDLabel:
+                                    text: "Email:"
+                                    theme_text_color: "Secondary"
+                                    size_hint_y: None
+                                    height: dp(22)
+                                MDTextField:
+                                    id: txt_email
+                                    mode: "outlined"
+
+                            MDBoxLayout:
+                                orientation: "vertical"
+                                spacing: dp(8)
+                                size_hint: None, None
+                                width: (form_grid.width - dp(24)) / 2
+                                height: self.minimum_height
+                                MDLabel:
+                                    text: "N° Documento:"
+                                    theme_text_color: "Secondary"
+                                    size_hint_y: None
+                                    height: dp(22)
+                                MDTextField:
+                                    id: txt_documento
+                                    mode: "outlined"
+                                    input_filter: "int"
+
+                            # ===== Fila 3: Password | Especialidad =====
+                            MDBoxLayout:
+                                orientation: "vertical"
+                                spacing: dp(8)
+                                size_hint: None, None
+                                width: (form_grid.width - dp(24)) / 2
+                                height: self.minimum_height
+                                MDLabel:
+                                    text: "Password:"
+                                    theme_text_color: "Secondary"
+                                    size_hint_y: None
+                                    height: dp(22)
+                                MDTextField:
+                                    id: txt_password
+                                    password: True
+                                    mode: "outlined"
+
+                            MDBoxLayout:
+                                orientation: "vertical"
+                                spacing: dp(8)
+                                size_hint: None, None
+                                width: (form_grid.width - dp(24)) / 2
+                                height: self.minimum_height
+                                MDLabel:
+                                    text: "Especialidad:"
+                                    theme_text_color: "Secondary"
+                                    size_hint_y: None
+                                    height: dp(22)
+                                Spinner:
+                                    id: sp_especialidad
+                                    text: "Seleccione especialidad"
+                                    values: ["Oftalmólogo", "Optómetra"]
+                                    size_hint: None, None
+                                    height: dp(48)
+                                    width: dp(260)
+                                    background_normal: ""
+                                    background_color: root._AZUL_BTN
+                                    color: 1, 1, 1, 1
+
+                            # ===== Fila 4: Confirm Password | (vacío) =====
+                            MDBoxLayout:
+                                orientation: "vertical"
+                                spacing: dp(8)
+                                size_hint: None, None
+                                width: (form_grid.width - dp(24)) / 2
+                                height: self.minimum_height
+                                MDLabel:
+                                    text: "Confirm Password:"
+                                    theme_text_color: "Secondary"
+                                    size_hint_y: None
+                                    height: dp(22)
+                                MDTextField:
+                                    id: txt_confirm
+                                    password: True
+                                    mode: "outlined"
+
+                            Widget:
+
+                    # --- Botón CREAR (debajo del formulario) ---
+                    AnchorLayout:
+                        size_hint_y: None
+                        height: dp(84)
+                        anchor_x: "center"
+                        anchor_y: "center"
+                        padding: 0, dp(16), 0, 0
+
+                        MDButton:
+                            style: "elevated"
+                            theme_bg_color: "Custom"
+                            md_bg_color: root._AZUL_BTN
+                            radius: [dp(14), dp(14), dp(14), dp(14)]
+                            size_hint: None, None
+                            width: dp(190)
+                            height: dp(48)
+                            on_release: root.crear_usuario()
+                            MDButtonText:
+                                text: "Crear"
+                                theme_text_color: "Custom"
+                                text_color: 1, 1, 1, 1
+
+                    # Mensaje de validación (opcional)
+                    AnchorLayout:
+                        size_hint_y: None
+                        height: dp(22)
+                        anchor_x: "center"
+                        anchor_y: "center"
+                        MDLabel:
+                            id: cu_msg
+                            text: ""
+                            halign: "center"
+                            theme_text_color: "Error"

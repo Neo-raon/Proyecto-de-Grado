@@ -50,7 +50,7 @@ class Nuevo_PacienteScreen(MDScreen):
 
         ok, paciente_id, msg = crear_paciente(data, usuario_id)
         if ok:
-            self.mostrar_mensaje("✅ Paciente creado correctamente")
+            self.mostrar_mensaje("Paciente creado correctamente")
 
             # --- Limpiar formulario ---
             ids.np_nombres.text = ""
@@ -64,12 +64,18 @@ class Nuevo_PacienteScreen(MDScreen):
             ids.np_msg.text = ""
 
             # --- Redirigir a la pantalla de carga de imagen ---
-            nombre_completo = f"{nombres} {apellidos}".strip()
+            # IMPORTANTE: pasar documento, nombres y apellidos por separado
             scr = app.root.get_screen("paciente_cargaimagen")
-            scr.set_paciente(paciente_id, nombre_completo)
+            scr.set_paciente(
+                paciente_id,
+                nombres,                     # nombre(s)
+                apellidos=apellidos,
+                documento=documento,
+                sexo=sexo
+            )
             self.manager.current = "paciente_cargaimagen"
         else:
             ids.np_msg.text = msg or "No se pudo crear el paciente."
-    
+
     def regresar(self):
         self.manager.current = "usuario_home"

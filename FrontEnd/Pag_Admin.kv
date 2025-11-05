@@ -26,7 +26,6 @@
                     pos: self.pos
                     size: self.size
 
-            # Título en la barra lateral
             Label:
                 text: "ADMINISTRADOR"
                 bold: True
@@ -40,16 +39,23 @@
 
             Widget:
 
-            Button:
-                text: "Cerrar sesión"
-                size_hint_x: 1
+            AnchorLayout:
                 size_hint_y: None
-                height: dp(44)
-                background_normal: ""
-                background_color: 1, 1, 1, 0.18
-                color: 1, 1, 1, 1
-                font_size: "16sp"
-                on_release: root.cerrar_sesion()
+                height: dp(56)
+                anchor_x: "center"
+                anchor_y: "bottom"
+
+                MDButton:
+                    style: "elevated"
+                    size_hint: None, None
+                    size: dp(170), dp(44)
+                    md_bg_color: 1, 1, 1, 1
+                    radius: [dp(8), dp(8), dp(8), dp(8)]
+                    on_release: root.cerrar_sesion()
+                    MDButtonText:
+                        text: "Cerrar sesión"
+                        theme_text_color: "Custom"
+                        text_color: 0.11, 0.31, 0.80, 1
 
         # ---------------- CONTENIDO ----------------
         BoxLayout:
@@ -63,7 +69,7 @@
                     pos: self.pos
                     size: self.size
 
-            # Header SOLO con el logo a la derecha
+            # Header con logo a la derecha
             BoxLayout:
                 size_hint_y: None
                 height: dp(64)
@@ -75,10 +81,16 @@
                     allow_stretch: True
                     keep_ratio: True
 
-            # Cards centradas (3/2/1 columnas)
+            # margen leve para bajar un poquito las cards
+            Widget:
+                size_hint_y: None
+                height: dp(12)
+
+            # Cards más arriba (no tan centradas)
             AnchorLayout:
                 anchor_x: "center"
                 anchor_y: "top"
+                padding: (0, dp(40), 0, 0)  # espacio superior moderado
 
                 GridLayout:
                     cols: 3
@@ -99,34 +111,45 @@
                         md_bg_color: 1, 1, 1, 1
                         elevation: 2
                         padding: dp(20)
-                        spacing: dp(14)
-                        ripple_behavior: True          # ← recomendado
+                        ripple_behavior: True
                         on_release: root.ir_crear_usuario()
 
-                        MDIcon:
-                            icon: "account-plus"
-                            font_size: "68sp"
-                            theme_text_color: "Custom"
-                            text_color: 0.22, 0.73, 0.29, 1
-                            halign: "center"
-                            pos_hint: {"center_x": 0.5}
+                        AnchorLayout:
+                            anchor_x: "center"
+                            anchor_y: "center"
 
-                        Label:
-                            text: "Crear usuario"
-                            bold: True
-                            color: COLOR_TEXT
-                            font_size: "20sp"
-                            halign: "center"
-                            size_hint_y: None
-                            height: self.texture_size[1]
+                            BoxLayout:
+                                orientation: "vertical"
+                                spacing: dp(10)
+                                size_hint: None, None
+                                height: self.minimum_height
+                                width: dp(260)
+                                pos_hint: {"center_x": 0.5}
 
-                        Label:
-                            text: "Nuevo personal médico"
-                            color: 0, 0, 0, 0.45
-                            font_size: "16sp"
-                            halign: "center"
-                            size_hint_y: None
-                            height: self.texture_size[1]
+                                MDIcon:
+                                    icon: "account-plus"
+                                    font_size: "68sp"
+                                    theme_text_color: "Custom"
+                                    text_color: 0.22, 0.73, 0.29, 1
+                                    halign: "center"
+                                    pos_hint: {"center_x": 0.5}
+
+                                Label:
+                                    text: "Crear usuario"
+                                    bold: True
+                                    color: COLOR_TEXT
+                                    font_size: "20sp"
+                                    halign: "center"
+                                    size_hint_y: None
+                                    height: self.texture_size[1]
+
+                                Label:
+                                    text: "Nuevo personal médico"
+                                    color: 0, 0, 0, 0.45
+                                    font_size: "16sp"
+                                    halign: "center"
+                                    size_hint_y: None
+                                    height: self.texture_size[1]
 
                     # -------- CARD 2 --------
                     MDCard:
@@ -137,34 +160,45 @@
                         md_bg_color: 1, 1, 1, 1
                         elevation: 2
                         padding: dp(20)
-                        spacing: dp(14)
-                        ripple_behavior: True          # ← recomendado
+                        ripple_behavior: True
                         on_release: root.ir_ver_bd()
 
-                        MDIcon:
-                            icon: "database"
-                            font_size: "68sp"
-                            theme_text_color: "Custom"
-                            text_color: COLOR_PRIMARY
-                            halign: "center"
-                            pos_hint: {"center_x": 0.5}
+                        AnchorLayout:
+                            anchor_x: "center"
+                            anchor_y: "center"
 
-                        Label:
-                            text: "Base de datos"
-                            bold: True
-                            color: COLOR_TEXT
-                            font_size: "20sp"
-                            halign: "center"
-                            size_hint_y: None
-                            height: self.texture_size[1]
+                            BoxLayout:
+                                orientation: "vertical"
+                                spacing: dp(10)
+                                size_hint: None, None
+                                height: self.minimum_height
+                                width: dp(260)
+                                pos_hint: {"center_x": 0.5}
 
-                        Label:
-                            text: "Explorar tablas"
-                            color: 0, 0, 0, 0.45
-                            font_size: "16sp"
-                            halign: "center"
-                            size_hint_y: None
-                            height: self.texture_size[1]
+                                MDIcon:
+                                    icon: "database"
+                                    font_size: "68sp"
+                                    theme_text_color: "Custom"
+                                    text_color: COLOR_PRIMARY
+                                    halign: "center"
+                                    pos_hint: {"center_x": 0.5}
+
+                                Label:
+                                    text: "Base de datos"
+                                    bold: True
+                                    color: COLOR_TEXT
+                                    font_size: "20sp"
+                                    halign: "center"
+                                    size_hint_y: None
+                                    height: self.texture_size[1]
+
+                                Label:
+                                    text: "Explorar tablas"
+                                    color: 0, 0, 0, 0.45
+                                    font_size: "16sp"
+                                    halign: "center"
+                                    size_hint_y: None
+                                    height: self.texture_size[1]
 
                     # -------- CARD 3 --------
                     MDCard:
@@ -175,31 +209,42 @@
                         md_bg_color: 1, 1, 1, 1
                         elevation: 2
                         padding: dp(20)
-                        spacing: dp(14)
-                        ripple_behavior: True          # ← recomendado
+                        ripple_behavior: True
                         on_release: root.ir_ver_usuarios()
 
-                        MDIcon:
-                            icon: "account-multiple"
-                            font_size: "68sp"
-                            theme_text_color: "Custom"
-                            text_color: 0.22, 0.73, 0.29, 1
-                            halign: "center"
-                            pos_hint: {"center_x": 0.5}
+                        AnchorLayout:
+                            anchor_x: "center"
+                            anchor_y: "center"
 
-                        Label:
-                            text: "Usuarios"
-                            bold: True
-                            color: COLOR_TEXT
-                            font_size: "20sp"
-                            halign: "center"
-                            size_hint_y: None
-                            height: self.texture_size[1]
+                            BoxLayout:
+                                orientation: "vertical"
+                                spacing: dp(10)
+                                size_hint: None, None
+                                height: self.minimum_height
+                                width: dp(260)
+                                pos_hint: {"center_x": 0.5}
 
-                        Label:
-                            text: "Gestión de cuentas"
-                            color: 0, 0, 0, 0.45
-                            font_size: "16sp"
-                            halign: "center"
-                            size_hint_y: None
-                            height: self.texture_size[1]
+                                MDIcon:
+                                    icon: "account-multiple"
+                                    font_size: "68sp"
+                                    theme_text_color: "Custom"
+                                    text_color: 0.22, 0.73, 0.29, 1
+                                    halign: "center"
+                                    pos_hint: {"center_x": 0.5}
+
+                                Label:
+                                    text: "Usuarios"
+                                    bold: True
+                                    color: COLOR_TEXT
+                                    font_size: "20sp"
+                                    halign: "center"
+                                    size_hint_y: None
+                                    height: self.texture_size[1]
+
+                                Label:
+                                    text: "Gestión de cuentas"
+                                    color: 0, 0, 0, 0.45
+                                    font_size: "16sp"
+                                    halign: "center"
+                                    size_hint_y: None
+                                    height: self.texture_size[1]

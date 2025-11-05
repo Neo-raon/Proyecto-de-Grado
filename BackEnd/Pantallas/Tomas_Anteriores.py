@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Dict, Any, List, Optional
 
 from kivy.clock import Clock
+from kivy.metrics import dp
 from kivymd.uix.screen import MDScreen
 from kivymd.uix.snackbar import MDSnackbar, MDSnackbarText
 from kivymd.uix.filemanager import MDFileManager
@@ -20,29 +21,20 @@ def notify(msg: str, seconds: float = 2.0):
 
 
 class TomasAnterioresScreen(MDScreen):
-    """
-    - Llama set_paciente(patient: dict) ANTES de navegar a esta pantalla.
-    - Carga todos los tamizajes por documento y los muestra en una lista.
-    """
     _patient: Dict[str, Any] = {}
     _rows: List[Dict[str, Any]] = []
     _fm: Optional[MDFileManager] = None
 
-    # ---------- API pública ----------
     def set_paciente(self, patient: Dict[str, Any]):
         self._patient = dict(patient or {})
 
     def on_pre_enter(self, *args):
-        # Encabezado
         ids = self.ids
         nom = f"{self._patient.get('nombres','').strip()} {self._patient.get('apellidos','').strip()}".strip()
         doc = self._patient.get("documento", "—")
         ids.lbl_header.text = f"Tomas anteriores – {nom or '—'}  |  Doc: {doc}"
-
-        # Cargar filas
         self._load_rows()
 
-    # ---------- Datos ----------
     def _load_rows(self):
         self._rows = []
         doc = (self._patient.get("documento") or "").strip()
@@ -56,15 +48,12 @@ class TomasAnterioresScreen(MDScreen):
             return
 
         try:
-            cursor.execute(
-                """
-                SELECT id, ts, ojo, diagnosis, cumplimiento, pdf_path, panel_img, bar_img
+            cursor.execute("""
+                SELECT id, ts, ojo, diagnosis, cumplimiento, pdf_path
                 FROM tamizajes
                 WHERE documento=%s
                 ORDER BY ts DESC
-                """,
-                (doc,),
-            )
+            """, (doc,))
             cols = [d[0] for d in cursor.description]
             self._rows = [dict(zip(cols, r)) for r in cursor.fetchall()]
         except Exception as e:
@@ -92,18 +81,15 @@ class TomasAnterioresScreen(MDScreen):
 
         if not self._rows:
             from kivymd.uix.label import MDLabel
-            box.add_widget(
-                MDLabel(
-                    text="Sin tomas registradas para este paciente.",
-                    theme_text_color="Secondary",
-                    halign="center",
-                    size_hint_y=None,
-                    height="48dp",
-                )
-            )
+            box.add_widget(MDLabel(
+                text="Sin tomas registradas para este paciente.",
+                theme_text_color="Secondary",
+                halign="center",
+                size_hint_y=None,
+                height=dp(48),
+            ))
             return
 
-        # Generar tarjetas por fila
         from kivymd.uix.card import MDCard
         from kivymd.uix.boxlayout import MDBoxLayout
         from kivymd.uix.label import MDLabel
@@ -121,32 +107,51 @@ class TomasAnterioresScreen(MDScreen):
                 style="outlined",
                 radius=[12, 12, 12, 12],
                 size_hint=(1, None),
-                height="112dp",
-                padding=("12dp","12dp","12dp","12dp"),
+                height=dp(118),
+                padding=(dp(12), dp(12), dp(12), dp(12)),
             )
 
-            line = MDBoxLayout(orientation="horizontal", spacing="12dp")
-            info = MDBoxLayout(orientation="vertical", spacing="4dp")
+            line = MDBoxLayout(orientation="horizontal", spacing=dp(12))
+            info = MDBoxLayout(orientation="vertical", spacing=dp(4))
 
-            info.add_widget(MDLabel(text=f"[b]{fecha}[/b]", markup=True, size_hint_y=None, height="22dp"))
-            info.add_widget(MDLabel(text=f"Ojo: {ojo}   |   Diagnóstico: {diag}", size_hint_y=None, height="20dp"))
-            info.add_widget(MDLabel(text=f"Cumplimiento ISNT: {cump_txt}", theme_text_color="Secondary",
-                                    size_hint_y=None, height="18dp"))
+            info.add_widget(MDLabel(text=f"[b]{fecha}[/b]", markup=True, size_hint_y=None, height=dp(22)))
+            info.add_widget(MDLabel(text=f"Ojo: {ojo}   |   Diagnóstico: {diag}", size_hint_y=None, height=dp(20)))
+            info.add_widget(MDLabel(text=f"Cumplimiento ISNT: {cump_txt}",
+                                    theme_text_color="Secondary", size_hint_y=None, height=dp(18)))
 
-            btns = MDBoxLayout(orientation="horizontal", size_hint_x=None, width="420dp", spacing="8dp")
+            btns = MDBoxLayout(orientation="horizontal", size_hint_x=None, width=dp(440), spacing=dp(8))
 
-            btn_abrir = MDButton(style="filled", on_release=lambda *_r, p=pdf_path: self.abrir_pdf(p))
-            btn_abrir.add_widget(MDButtonText(text="Abrir PDF"))
+            # Azul corporativo
+            azul = (0.09, 0.34, 0.82, 1)
 
-            btn_desc = MDButton(style="tonal", on_release=lambda *_r, p=pdf_path: self.descargar_pdf(p))
-            btn_desc.add_widget(MDButtonText(text="Descargar"))
+            # Botón Abrir PDF
+            btn_abrir = MDButton(
+                style="filled",
+                theme_bg_color="Custom",
+                md_bg_color=azul,
+                radius=[14, 14, 14, 14],
+                size_hint=(None, None),
+                width=dp(210),
+                height=dp(52),
+                on_release=lambda *_r, p=pdf_path: self.abrir_pdf(p),
+            )
+            btn_abrir.add_widget(MDButtonText(text="Abrir PDF", theme_text_color="Custom", text_color=(1,1,1,1)))
 
-            btn_folder = MDButton(style="outlined", on_release=lambda *_r, p=pdf_path: self.abrir_carpeta(p))
-            btn_folder.add_widget(MDButtonText(text="Abrir carpeta"))
+            # Botón Descargar (igual estilo)
+            btn_desc = MDButton(
+                style="filled",
+                theme_bg_color="Custom",
+                md_bg_color=azul,
+                radius=[14, 14, 14, 14],
+                size_hint=(None, None),
+                width=dp(210),
+                height=dp(52),
+                on_release=lambda *_r, p=pdf_path: self.descargar_pdf(p),
+            )
+            btn_desc.add_widget(MDButtonText(text="Descargar", theme_text_color="Custom", text_color=(1,1,1,1)))
 
             btns.add_widget(btn_abrir)
             btns.add_widget(btn_desc)
-            btns.add_widget(btn_folder)
 
             line.add_widget(info)
             line.add_widget(btns)
@@ -160,28 +165,13 @@ class TomasAnterioresScreen(MDScreen):
             return
         try:
             if sys.platform.startswith("win"):
-                os.startfile(path)  # type: ignore
+                os.startfile(path)
             elif sys.platform == "darwin":
-                os.system(f"open '{path}'")
+                os.system(f"open \"{path}\"")
             else:
-                os.system(f"xdg-open '{path}'")
+                os.system(f"xdg-open \"{path}\"")
         except Exception as e:
             notify(f"No se pudo abrir: {e}")
-
-    def abrir_carpeta(self, path: str):
-        if not path:
-            notify("Sin ruta de PDF.")
-            return
-        folder = str(Path(path).parent)
-        try:
-            if sys.platform.startswith("win"):
-                os.startfile(folder)  # type: ignore
-            elif sys.platform == "darwin":
-                os.system(f"open '{folder}'")
-            else:
-                os.system(f"xdg-open '{folder}'")
-        except Exception as e:
-            notify(f"No se pudo abrir la carpeta: {e}")
 
     def descargar_pdf(self, path: str):
         if not path or not os.path.exists(path):

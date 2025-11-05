@@ -27,12 +27,14 @@ TMP_DIR = APP_ROOT / "tmp_results"
 PDF_DIR = APP_ROOT / "pdf_results"
 PDF_DIR.mkdir(parents=True, exist_ok=True)
 
+
 def notify(msg: str, seconds: float = 2.0):
     Clock.schedule_once(lambda *_: MDSnackbar(MDSnackbarText(text=msg), duration=seconds).open(), 0)
 
+
 class Resultados_tamizajeScreen(MDScreen):
     _patient: Dict[str, Any] = {}
-    _img_panel_path: str = ""      # única imagen mostrada y usada en PDF/BD
+    _img_panel_path: str = ""
     _isnt_bar_path: str = ""
     _ojo: str = ""
     _isnt: Dict[str, float] = {}
@@ -65,8 +67,11 @@ class Resultados_tamizajeScreen(MDScreen):
         except Exception:
             return {}
         finally:
-            try: cursor.close(); conn.close()
-            except Exception: pass
+            try:
+                cursor.close()
+                conn.close()
+            except Exception:
+                pass
 
     # ===================== MOSTRAR RESULTADOS =====================
     def set_result(
@@ -105,16 +110,11 @@ class Resultados_tamizajeScreen(MDScreen):
         except Exception:
             pass
 
-        # Diagnóstico (texto + color)
+        # ---------------- Diagnóstico (texto sin color) ----------------
         diagnosis = self._ai.get("diagnosis", "—")
         if "lbl_diag" in ids:
-            ids.lbl_diag.text = f"Diagnóstico IA: {diagnosis}"
-            diag_up = (diagnosis or "").strip().upper()
-            ids.lbl_diag.theme_text_color = "Custom"
-            if diag_up == "NORMAL":
-                ids.lbl_diag.text_color = (0, 0.60, 0.38, 1)   # verde
-            else:
-                ids.lbl_diag.text_color = (0.85, 0.16, 0.16, 1) # rojo
+            ids.lbl_diag.text = f"Diagnóstico Modelo IA: {diagnosis}"
+            ids.lbl_diag.theme_text_color = "Primary"  # color normal del tema
 
         # ISNT
         try:
@@ -141,9 +141,9 @@ class Resultados_tamizajeScreen(MDScreen):
         if self._obs_view:
             return
         card = MDCard(
-            orientation="vertical", padding=("16dp","16dp","16dp","16dp"),
-            spacing="12dp", size_hint=(None,None), size=(560,360),
-            radius=[16,16,16,16], elevation=6, md_bg_color=(1,1,1,1)
+            orientation="vertical", padding=("16dp", "16dp", "16dp", "16dp"),
+            spacing="12dp", size_hint=(None, None), size=(560, 360),
+            radius=[16, 16, 16, 16], elevation=6, md_bg_color=(1, 1, 1, 1)
         )
         title = MDLabel(text="Agregar observación", bold=True,
                         halign="left", size_hint_y=None, height="28dp")
@@ -157,19 +157,24 @@ class Resultados_tamizajeScreen(MDScreen):
                                  on_release=lambda *_: self._obs_view.dismiss()))
         btns.add_widget(MDButton(MDButtonText(text="Guardar"), style="filled",
                                  on_release=self._save_obs))
-        card.add_widget(title); card.add_widget(self._obs_field); card.add_widget(btns)
-        self._obs_view = ModalView(auto_dismiss=True, size_hint=(None,None),
-                                   size=(600,400), background_color=(0,0,0,0.35))
+        card.add_widget(title)
+        card.add_widget(self._obs_field)
+        card.add_widget(btns)
+        self._obs_view = ModalView(auto_dismiss=True, size_hint=(None, None),
+                                   size=(600, 400), background_color=(0, 0, 0, 0.35))
         self._obs_view.add_widget(card)
 
     def nuevo_analisis(self):
         self._build_obs_view()
-        if self._obs_field: self._obs_field.text = self._obs_text or ""
-        if self._obs_view: self._obs_view.open()
+        if self._obs_field:
+            self._obs_field.text = self._obs_text or ""
+        if self._obs_view:
+            self._obs_view.open()
 
     def _save_obs(self, *_):
         self._obs_text = (self._obs_field.text or "").strip() if self._obs_field else ""
-        if self._obs_view: self._obs_view.dismiss()
+        if self._obs_view:
+            self._obs_view.dismiss()
         notify("Observación guardada." if self._obs_text else "Observación vacía.")
 
     # ======================== GUARDAR RESULTADO ===================
@@ -178,18 +183,21 @@ class Resultados_tamizajeScreen(MDScreen):
             p = dict(self._patient or {})
             documento = (p.get("documento") or "").strip()
             if not documento:
-                notify("Falta el documento del paciente.", 3); return
+                notify("Falta el documento del paciente.", 3)
+                return
 
             sexo = (p.get("sexo") or "").strip()
             if not sexo:
                 dbp = self._fetch_paciente_por_documento(documento)
                 if dbp:
                     sexo = (dbp.get("sexo") or "").strip()
-                    if sexo: p["sexo"] = sexo
+                    if sexo:
+                        p["sexo"] = sexo
 
             pid = str(p.get("id") or documento or "sin_id")
             ts = str(int(time.time()))
-            run_dir = TMP_DIR / f"{pid}" / f"{ts}"; run_dir.mkdir(parents=True, exist_ok=True)
+            run_dir = TMP_DIR / f"{pid}" / f"{ts}"
+            run_dir.mkdir(parents=True, exist_ok=True)
 
             from shutil import copy2
             panel_dst = str(run_dir / f"panel_{ts}.png")
@@ -230,47 +238,91 @@ class Resultados_tamizajeScreen(MDScreen):
         except Exception as e:
             notify(f"Error al guardar: {e}", 4)
 
-    # ======================= INSERCIÓN EN MYSQL ===================
-    def _insert_mysql(self, patient: Dict[str, Any], ojo: str, diagnosis: Optional[str],
-                      proba: Optional[float], isnt: Dict[str, float],
-                      cumplimiento: Optional[float], panel_path: str, bar_path: str,
-                      pdf_path: str, observacion: str, timestamp: int) -> int:
+    # ======================== INSERTAR EN MYSQL ===================
+    def _insert_mysql(
+        self,
+        patient: Dict[str, Any],
+        ojo: str,
+        diagnosis: Optional[str],
+        proba: Optional[float],
+        isnt: Dict[str, float],
+        cumplimiento: Optional[float],
+        panel_path: str,
+        bar_path: str,
+        pdf_path: str,
+        observacion: str,
+        timestamp: int,
+    ) -> None:
+        """
+        Inserta el resultado en la tabla 'tamizajes' y, si hay texto,
+        crea el registro en 'observaciones'. Respeta tu esquema actual.
+        """
         conn, cursor = conectar()
-        if not conn: raise Exception("No se pudo conectar a la base de datos")
+        if not conn:
+            notify("No hay conexión con la base de datos.", 4)
+            return
+
         try:
-            documento = (patient.get("documento") or "").strip()
-            if not documento: raise ValueError("Documento vacío al insertar/relacionar.")
+            doc = (patient.get("documento") or "").strip()
+            if not doc:
+                notify("No se pudo guardar: el paciente no tiene documento.", 4)
+                return
 
-            cursor.execute("SELECT 1 FROM pacientes WHERE documento=%s", (documento,))
-            exists = cursor.fetchone() is not None
-            if not exists:
-                sexo = (patient.get("sexo") or "").strip()
-                if not sexo: raise ValueError("El paciente no existe y 'sexo' es obligatorio para crearlo.")
-                cursor.execute("""
-                    INSERT INTO pacientes (documento, nombres, apellidos, sexo, edad, email, telefono, nombre_familiar, usuario_id)
-                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
-                """, (documento, patient.get("nombres"), patient.get("apellidos"),
-                      sexo, patient.get("edad"), patient.get("email"),
-                      patient.get("telefono"), patient.get("nombre_familiar"),
-                      patient.get("usuario_id")))
+            # Probabilidad: si no viene, intenta con el valor interno de IA
+            if proba is None:
+                proba = self._ai.get("_proba")
 
-            cursor.execute("""
-                INSERT INTO tamizajes (documento, ojo, diagnosis, proba, I, S, N, T, cumplimiento, panel_img, bar_img, pdf_path, ts)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
-            """, (documento, ojo, diagnosis, proba,
-                  float(isnt.get("Inferior",0) or 0), float(isnt.get("Superior",0) or 0),
-                  float(isnt.get("Nasal",0) or 0), float(isnt.get("Temporal",0) or 0),
-                  float(cumplimiento or 0), panel_path or "", bar_path or "",
-                  pdf_path or "", timestamp))
+            # ISNT seguros
+            I = float(isnt.get("Inferior", 0) or 0)
+            S = float(isnt.get("Superior", 0) or 0)
+            N = float(isnt.get("Nasal", 0) or 0)
+            T = float(isnt.get("Temporal", 0) or 0)
+
+            cursor.execute(
+                """
+                INSERT INTO tamizajes
+                (documento, ojo, diagnosis, proba, I, S, N, T,
+                 cumplimiento, panel_img, bar_img, pdf_path, ts)
+                VALUES
+                (%s, %s, %s, %s, %s, %s, %s, %s,
+                 %s, %s, %s, %s, %s)
+                """,
+                (
+                    doc,
+                    (ojo or ""),
+                    (diagnosis or ""),
+                    None if proba is None else float(proba),
+                    I, S, N, T,
+                    None if cumplimiento is None else float(cumplimiento),
+                    panel_path or "",
+                    bar_path or "",
+                    pdf_path or "",
+                    int(timestamp),
+                ),
+            )
             tamizaje_id = cursor.lastrowid
 
-            if observacion:
-                cursor.execute("INSERT INTO observaciones (tamizaje_id, texto) VALUES (%s,%s)",
-                               (tamizaje_id, observacion))
-            conn.commit(); return tamizaje_id
+            if (observacion or "").strip():
+                cursor.execute(
+                    "INSERT INTO observaciones (tamizaje_id, texto) VALUES (%s, %s)",
+                    (tamizaje_id, observacion.strip()),
+                )
+
+            conn.commit()
+            notify("Resultado guardado correctamente.", 2)
+
+        except Exception as e:
+            notify(f"Error DB: {e}", 4)
+            try:
+                conn.rollback()
+            except Exception:
+                pass
         finally:
-            try: cursor.close(); conn.close()
-            except Exception: pass
+            try:
+                cursor.close()
+                conn.close()
+            except Exception:
+                pass
 
     # =========================== PDF EXPORT ======================
     def _build_pdf(self, pdf_path: str, patient: Dict[str, Any], ojo: str,
@@ -280,40 +332,65 @@ class Resultados_tamizajeScreen(MDScreen):
         c = canvas.Canvas(pdf_path, pagesize=A4)
         W, H = A4
 
-        c.setFont("Helvetica-Bold", 12); c.drawString(40, H-40, "RESULTADO DE TAMIZAJE – GLAUCOMA")
-        c.setFont("Helvetica", 9); c.drawRightString(W-40, H-40, time.strftime("%d/%m/%Y %H:%M"))
+        c.setFont("Helvetica-Bold", 12)
+        c.drawString(40, H - 40, "RESULTADO DEL TAMIZAJE")
+        c.setFont("Helvetica", 9)
+        c.drawRightString(W - 40, H - 40, time.strftime("%d/%m/%Y %H:%M"))
 
-        y = H-70
-        c.setFont("Helvetica-Bold", 10); c.drawString(40, y, "Paciente:")
-        c.setFont("Helvetica", 10); c.drawString(110, y, f"{patient.get('nombres','')} {patient.get('apellidos','')}"); y-=14
-        c.setFont("Helvetica-Bold", 10); c.drawString(40, y, "Documento:")
-        c.setFont("Helvetica", 10); c.drawString(110, y, str(patient.get("documento","—")))
-        c.setFont("Helvetica-Bold", 10); c.drawString(300, y, "Sexo:")
-        c.setFont("Helvetica", 10); c.drawString(335, y, str(patient.get("sexo","—"))); y-=14
-        c.setFont("Helvetica-Bold", 10); c.drawString(40, y, "Edad:")
-        c.setFont("Helvetica", 10); c.drawString(110, y, "—" if patient.get("edad") is None else str(patient.get("edad")))
-        c.setFont("Helvetica-Bold", 10); c.drawString(300, y, "Ojo:")
-        c.setFont("Helvetica", 10); c.drawString(330, y, ojo or "—"); y-=20
+        y = H - 70
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(40, y, "Paciente:")
+        c.setFont("Helvetica", 10)
+        c.drawString(110, y, f"{patient.get('nombres','')} {patient.get('apellidos','')}")
+        y -= 14
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(40, y, "Documento:")
+        c.setFont("Helvetica", 10)
+        c.drawString(110, y, str(patient.get("documento", "—")))
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(300, y, "Sexo:")
+        c.setFont("Helvetica", 10)
+        c.drawString(335, y, str(patient.get("sexo", "—")))
+        y -= 14
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(40, y, "Edad:")
+        c.setFont("Helvetica", 10)
+        c.drawString(110, y, "—" if patient.get("edad") is None else str(patient.get("edad")))
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(300, y, "Ojo:")
+        c.setFont("Helvetica", 10)
+        c.drawString(330, y, ojo or "—")
+        y -= 20
 
-        c.setStrokeColor(colors.lightgrey); c.line(40, y, W-40, y); y-=10
+        c.setStrokeColor(colors.lightgrey)
+        c.line(40, y, W - 40, y)
+        y -= 10
 
-        c.setFont("Helvetica-Bold", 10); c.drawString(40, y, f"Diagnóstico IA: {diagnosis or '—'}")
-        if proba is not None:
-            c.setFont("Helvetica", 10); c.drawString(230, y, f"Prob.: {float(proba):.3f}")
-        y-=16
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(40, y, f"Diagnóstico del Modelo IA: {diagnosis or '—'}")
+        y -= 16
 
-        I=isnt.get("Inferior",0); S=isnt.get("Superior",0); N=isnt.get("Nasal",0); T=isnt.get("Temporal",0)
-        c.setFont("Helvetica-Bold", 10); c.drawString(40, y, "Regla ISNT:"); y-=14
-        c.setFont("Helvetica", 10); c.drawString(60, y, f"I: {I:.0f}   S: {S:.0f}   N: {N:.0f}   T: {T:.0f}")
-        if cumplimiento is not None: c.drawString(250, y, f"Cumplimiento: {float(cumplimiento):.1f}%")
-        y-=20
+        I = isnt.get("Inferior", 0)
+        S = isnt.get("Superior", 0)
+        N = isnt.get("Nasal", 0)
+        T = isnt.get("Temporal", 0)
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(40, y, "Resultado Regla ISNT:")
+        y -= 14
+        c.setFont("Helvetica", 10)
+        c.drawString(60, y, f"I: {I:.0f}   S: {S:.0f}   N: {N:.0f}   T: {T:.0f}")
+        if cumplimiento is not None:
+            c.drawString(250, y, f"Cumplimiento: {float(cumplimiento):.1f}%")
+        y -= 20
 
         if panel_img and os.path.exists(panel_img):
             try:
                 img = ImageReader(panel_img)
-                iw, ih = img.getSize(); maxw, maxh = W-80, 260
-                scale = min(maxw/iw, maxh/ih); w, h = iw*scale, ih*scale
-                c.drawImage(img, 40, y-h-10, width=w, height=h, preserveAspectRatio=True, mask='auto')
+                iw, ih = img.getSize()
+                maxw, maxh = W - 80, 260
+                scale = min(maxw / iw, maxh / ih)
+                w, h = iw * scale, ih * scale
+                c.drawImage(img, 40, y - h - 10, width=w, height=h, preserveAspectRatio=True, mask='auto')
                 y -= h + 16
             except Exception:
                 pass
@@ -321,37 +398,47 @@ class Resultados_tamizajeScreen(MDScreen):
         if bar_img and os.path.exists(bar_img):
             try:
                 img = ImageReader(bar_img)
-                iw, ih = img.getSize(); maxw, maxh = W-80, 180
-                scale = min(maxw/iw, maxh/ih); w, h = iw*scale, ih*scale
-                c.drawImage(img, 40, y-h, width=w, height=h, preserveAspectRatio=True, mask='auto')
-                y -= h + 16
+                iw, ih = img.getSize()
+                maxw, maxh = W - 80, 180
+                scale = min(maxw / iw, maxh / ih)
+                w, h = iw * scale, ih * scale
+                c.drawImage(img, 40, y - h, width=w, height=h, preserveAspectRatio=True, mask='auto')
+                y -= 16 + h
             except Exception:
                 pass
 
         if observacion:
-            c.setFont("Helvetica-Bold", 10); c.drawString(40, y, "Observación:"); y-=12
+            c.setFont("Helvetica-Bold", 10)
+            c.drawString(40, y, "Observación:")
+            y -= 12
             c.setFont("Helvetica", 10)
             for line in self._wrap(observacion, 95):
-                c.drawString(60, y, line); y -= 12
+                c.drawString(60, y, line)
+                y -= 12
 
-        c.showPage(); c.save()
+        c.showPage()
+        c.save()
 
     @staticmethod
     def _wrap(text: str, max_chars: int):
         line, out = "", []
         for w in text.split():
             if len(line) + 1 + len(w) > max_chars:
-                out.append(line); line = w
+                out.append(line)
+                line = w
             else:
                 line = f"{line} {w}".strip()
-        if line: out.append(line)
+        if line:
+            out.append(line)
         return out
 
     # ---------- Navegación ----------
     def regresar(self):
         sm = self.manager
-        if not sm: return
+        if not sm:
+            return
         for name in ("paciente_cargaimagen", "carga_imagen", "paciente_carga_imagen"):
             if sm.has_screen(name):
-                sm.current = name; return
+                sm.current = name
+                return
         sm.current = sm.screen_names[0] if getattr(sm, "screen_names", None) else sm.current

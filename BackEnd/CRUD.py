@@ -341,3 +341,49 @@ def buscar_pacientes(query: str, limit: int = 50):
         except Exception:
             pass
         conn.close()
+
+# ------------------ Listar pacientes por usuario -----------------------------
+def listar_pacientes_de_usuario(user_id: int, limit: int = 200):
+    """
+    Retorna una lista de tuplas (id_paciente, nombre_completo, documento) de los
+    pacientes asociados al usuario (FK) indicado por `user_id`.
+    Si no hay pacientes, devuelve [].
+    """
+    if not user_id:
+        return []
+
+    conn, cursor = conectar()
+    if conn is None:
+        return []
+
+    try:
+        _asegurar_tabla_pacientes(cursor)
+        cursor.execute(
+            """
+            SELECT
+                p.id,
+                CONCAT(p.nombres, ' ', p.apellidos) AS nombre,
+                p.documento
+            FROM pacientes p
+            WHERE p.usuario_id = %s
+            ORDER BY p.creado_en DESC, p.id DESC
+            LIMIT %s
+            """,
+            (user_id, limit),
+        )
+        filas = cursor.fetchall()
+        # Normaliza tipos por si vienen None/Decimal
+        out = []
+        for pid, nombre, doc in filas:
+            out.append((int(pid), str(nombre or ""), str(doc or "")))
+        return out
+
+    except mysql.connector.Error as e:
+        print("[DB] listar_pacientes_de_usuario:", e)
+        return []
+    finally:
+        try:
+            cursor.close()
+        except Exception:
+            pass
+        conn.close()

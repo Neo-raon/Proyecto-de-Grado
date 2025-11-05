@@ -55,6 +55,7 @@ class Subir_ImagenScreen(MDScreen):
         "documento": "",
         "nombres": "",
         "apellidos": "",
+        "sexo": "",
     }
 
     # ---------------- Setup / Header ----------------
@@ -98,19 +99,20 @@ class Subir_ImagenScreen(MDScreen):
             }
         else:
             paciente_id = args[0] if len(args) >= 1 else None
-            nombre = args[1] if len(args) >= 2 else ""
+            nombres = args[1] if len(args) >= 2 else ""
             self._patient = {
                 "id": paciente_id,
                 "documento": (kwargs.get("documento", "") or "").strip(),
-                "nombres": (nombre or "").strip(),
+                "nombres": (nombres or "").strip(),
                 "apellidos": (kwargs.get("apellidos", "") or "").strip(),
-                "sexo": (kwargs.get("sexo", "") or "").strip(),   # <--- NUEVO
+                "sexo": (kwargs.get("sexo", "") or "").strip(),
             }
-    # Refresca header si está montado
+
+        # Refresca header si está montado
         try:
             if "lbl_paciente" in self.ids:
-               nom = f"{self._patient['nombres']} {self._patient['apellidos']}".strip()
-               self.ids.lbl_paciente.text = f"PACIENTE : {nom.upper()}" if nom else "PACIENTE :"
+                nom = f"{self._patient['nombres']} {self._patient['apellidos']}".strip()
+                self.ids.lbl_paciente.text = f"PACIENTE : {nom.upper()}" if nom else "PACIENTE :"
         except Exception:
             pass
 
@@ -137,7 +139,6 @@ class Subir_ImagenScreen(MDScreen):
     # ---------------- Overlay ----------------
     def _show_processing_overlay(self):
         view = ModalView(size_hint=(1, 1), auto_dismiss=False, background_color=(0, 0, 0, 0))
-
         layout = AnchorLayout(anchor_x="center", anchor_y="center")
 
         card = MDCard(

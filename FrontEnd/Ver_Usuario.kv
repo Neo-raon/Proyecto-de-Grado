@@ -1,144 +1,167 @@
 #:import dp kivy.metrics.dp
+#:import rgba kivy.utils.get_color_from_hex
 
 <Ver_UsuarioScreen>:
     name: "ver_usuarios"
 
-    MDBoxLayout:
-        orientation: "vertical"
-        canvas.before:
-            Color:
-                rgba: 1, 1, 1, 1
-            Rectangle:
-                size: self.size
-                pos: self.pos
+    _AZUL: rgba("#1756D0")
+    _GRIS_TXT: rgba("#5F6B7A")
+    _FONDO_APP: rgba("#F7F8FB")
 
-        # -------- Barra superior --------
+    MDBoxLayout:
+        orientation: "horizontal"
+        md_bg_color: root._FONDO_APP
+
+        # ===== SIDEBAR IZQUIERDA =====
         MDBoxLayout:
-            orientation: "horizontal"
-            size_hint_y: None
-            height: dp(88)
-            padding: dp(24), 0
+            orientation: "vertical"
+            size_hint_x: None
+            width: dp(200)
+            md_bg_color: root._AZUL
+            padding: dp(16), dp(24)
             spacing: dp(16)
-            md_bg_color: 1, 1, 1, 1
 
             MDLabel:
                 text: "ADMINISTRADOR"
                 bold: True
-                font_size: "20sp"
-                halign: "left"
-                valign: "center"
-                size_hint_x: .35
+                theme_text_color: "Custom"
+                text_color: 1,1,1,1
+                font_size: "30sp"
+                size_hint_y: None
+                height: self.texture_size[1]
 
             Widget:
-                size_hint_x: .35
-
-            Image:
-                source: "assets/logo_virgilio.png"
-                size_hint: None, None
-                size: dp(210), dp(46)
-                allow_stretch: True
-                keep_ratio: True
-                pos_hint: {"center_y": 0.5}
-
-        # -------- Título centrado --------
-        AnchorLayout:
-            size_hint_y: None
-            height: dp(90)
-            anchor_x: "center"
-            anchor_y: "center"
-
-            MDCard:
-                size_hint: None, None
-                width: dp(360)
-                height: dp(56)
-                radius: [dp(12), dp(12), dp(12), dp(12)]
-                md_bg_color: 0.11, 0.31, 0.80, 1
-                elevation: 0
-
-                MDLabel:
-                    text: "USUARIOS"
-                    halign: "center"
-                    valign: "center"
-                    bold: True
-                    theme_text_color: "Custom"
-                    text_color: 1, 1, 1, 1
-                    font_size: "20sp"
-
-        # -------- Tabla --------
-        MDBoxLayout:
-            orientation: "vertical"
-            padding: dp(24), 0, dp(24), dp(8)
-            spacing: dp(8)
-
-            # Cabecera
-            MDCard:
-                size_hint: None, None
-                width: dp(1100)
-                height: dp(44)
-                pos_hint: {"center_x": 0.5}
-                md_bg_color: .96, .96, .96, 1
-                elevation: 0
-                radius: [dp(8), dp(8), dp(8), dp(8)]
-
-                MDBoxLayout:
-                    orientation: "horizontal"
-                    padding: dp(12), 0
-                    spacing: dp(10)
-
-                    MDLabel:
-                        text: "No"
-                        halign: "center"
-                        size_hint_x: .08
-                    MDLabel:
-                        text: "Último ingreso"
-                        halign: "center"
-                        size_hint_x: .22
-                    MDLabel:
-                        text: "Nombre y Apellidos"
-                        halign: "left"
-                        size_hint_x: .40
-                    MDLabel:
-                        text: "Documento"
-                        halign: "center"
-                        size_hint_x: .18
-                    MDLabel:
-                        text: "Pacientes"
-                        halign: "center"
-                        size_hint_x: .12
-
-            # Cuerpo (scroll)
-            ScrollView:
-                id: sv
-                do_scroll_x: False
-                bar_width: dp(6)
-
-                AnchorLayout:
-                    anchor_x: "center"
-                    anchor_y: "top"
-                    size_hint_y: None
-                    height: max(table_body.height, sv.height)
-
-                    MDBoxLayout:
-                        id: table_body
-                        orientation: "vertical"
-                        size_hint: None, None
-                        width: dp(1100)
-                        height: self.minimum_height
-                        padding: dp(12), dp(8), dp(12), dp(12)
-                        spacing: dp(6)
-
-        # -------- Botón Regresar --------
-        MDBoxLayout:
-            size_hint_y: None
-            height: dp(80)
-            padding: dp(24), 0, 0, dp(16)
 
             MDButton:
-                style: "filled"
+                style: "elevated"
                 size_hint: None, None
-                size: dp(140), dp(46)
+                size: dp(170), dp(44)
+                pos_hint: {"center_x": 0.5}
+                md_bg_color: 1, 1, 1, 1
+                radius: [dp(8), dp(8), dp(8), dp(8)]
                 on_release: app.root.current = "pantalla_admin"
                 MDButtonText:
                     text: "Regresar"
                     theme_text_color: "Custom"
-                    text_color: 1, 1, 1, 1
+                    text_color: root._AZUL
+
+        # ===== CONTENIDO PRINCIPAL =====
+        MDBoxLayout:
+            orientation: "vertical"
+            padding: dp(24), dp(18), dp(24), dp(24)   # top un poco menor
+            spacing: dp(8)
+            md_bg_color: root._FONDO_APP
+
+            # Barra superior con logo a la derecha
+            MDBoxLayout:
+                orientation: "horizontal"
+                size_hint_y: None
+                height: dp(64)
+                Widget:
+                Image:
+                    source: "assets/logo_virgilio.png"
+                    size_hint: None, None
+                    size: dp(220), dp(48)
+                    allow_stretch: True
+                    keep_ratio: True
+                    pos_hint: {"center_y": .5}
+
+            # --- Título tipo “pill” más cerca de la tabla ---
+            AnchorLayout:
+                size_hint_y: None
+                height: dp(68)
+                anchor_x: "center"
+                anchor_y: "center"
+
+                MDCard:
+                    size_hint: None, None
+                    width: dp(420)
+                    height: dp(52)
+                    radius: [dp(14), dp(14), dp(14), dp(14)]
+                    md_bg_color: rgba("#E7E5EE")
+                    elevation: 0
+                    MDLabel:
+                        text: "USUARIOS"
+                        halign: "center"
+                        valign: "center"
+                        bold: True
+                        theme_text_color: "Custom"
+                        text_color: 0,0,0,1
+                        font_size: "18sp"
+
+            # --- Tabla más compacta y centrada ---
+            AnchorLayout:
+                anchor_x: "center"
+                anchor_y: "top"
+
+                MDCard:
+                    size_hint: None, None
+                    width: dp(1100)
+                    height: dp(460)                 # antes 520
+                    radius: [dp(16), dp(16), dp(16), dp(16)]
+                    md_bg_color: rgba("#ECEBF1")
+                    elevation: 0
+                    padding: dp(14)
+                    spacing: dp(8)
+
+                    MDBoxLayout:
+                        orientation: "vertical"
+                        spacing: dp(6)
+
+                        # Cabecera
+                        MDCard:
+                            size_hint: None, None
+                            width: dp(1100) - dp(28)
+                            height: dp(44)
+                            pos_hint: {"center_x": 0.5}
+                            md_bg_color: rgba("#F1F0F5")
+                            elevation: 0
+                            radius: [dp(8), dp(8), dp(8), dp(8)]
+
+                            MDBoxLayout:
+                                orientation: "horizontal"
+                                padding: dp(12), 0
+                                spacing: dp(10)
+
+                                MDLabel:
+                                    text: "No"
+                                    halign: "center"
+                                    size_hint_x: .08
+                                MDLabel:
+                                    text: "Último ingreso"
+                                    halign: "center"
+                                    size_hint_x: .22
+                                MDLabel:
+                                    text: "Nombre y Apellidos"
+                                    halign: "left"
+                                    size_hint_x: .40
+                                MDLabel:
+                                    text: "Documento"
+                                    halign: "center"
+                                    size_hint_x: .18
+                                MDLabel:
+                                    text: "Pacientes"
+                                    halign: "center"
+                                    size_hint_x: .12
+
+                        # Cuerpo con scroll
+                        ScrollView:
+                            id: sv
+                            do_scroll_x: False
+                            bar_width: dp(6)
+
+                            AnchorLayout:
+                                anchor_x: "center"
+                                anchor_y: "top"
+                                size_hint_y: None
+                                height: max(table_body.height, sv.height)
+
+                                MDBoxLayout:
+                                    id: table_body
+                                    orientation: "vertical"
+                                    size_hint: None, None
+                                    width: dp(1100) - dp(28)
+                                    height: self.minimum_height
+                                    padding: dp(12), dp(8), dp(12), dp(12)
+                                    spacing: dp(6)
+

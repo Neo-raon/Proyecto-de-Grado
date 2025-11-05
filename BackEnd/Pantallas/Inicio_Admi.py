@@ -11,7 +11,7 @@ class InicioAdmiScreen(MDScreen):
 
     def iniciar_sesion(self):
         usuario = self.ids.admin_usuario.text
-        contraseña = self.ids.admin_contraseña.text
+        contraseña = self.ids.admin_contrasena.text
 
         if usuario and contraseña:
             if validar_Inicio_admin(usuario, contraseña):

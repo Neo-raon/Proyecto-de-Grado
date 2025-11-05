@@ -32,21 +32,13 @@
 
             # ===== Título =====
             MDLabel:
-                text: "Resultado en PDF"
+                text: "RESULTADOS"
                 bold: True
                 font_size: "20sp"
                 size_hint_y: None
                 height: dp(28)
 
             Separator1px:
-
-            # ===== Ruta =====
-            MDLabel:
-                id: lbl_path
-                text: "Archivo: —"
-                theme_text_color: "Secondary"
-                size_hint_y: None
-                height: dp(24)
 
             # ===== Botones Superiores =====
             MDBoxLayout:
@@ -56,39 +48,42 @@
 
                 Widget:
 
+                # Descargar
                 MDButton:
                     style: "filled"
                     theme_bg_color: "Custom"
                     md_bg_color: root._AZUL_BOTON
                     radius: [14, 14, 14, 14]
                     size_hint: None, None
-                    size: dp(130), dp(44)
+                    size: dp(140), dp(44)
                     on_release: root.guardar_pdf_como()
                     MDButtonText:
                         text: "Descargar"
                         theme_text_color: "Custom"
                         text_color: 1, 1, 1, 1
 
-                MDButton:
-                    style: "outlined"
-                    theme_bg_color: "Custom"
-                    md_bg_color: root._AZUL_BOTON
-                    radius: [14, 14, 14, 14]
-                    size_hint: None, None
-                    size: dp(130), dp(44)
-                    on_release: root.abrir_pdf()
-                    MDButtonText:
-                        text: "Abrir externo"
-                        theme_text_color: "Custom"
-                        text_color: root._AZUL_BOTON
-
+                # Abrir Externo (azul)
                 MDButton:
                     style: "filled"
                     theme_bg_color: "Custom"
                     md_bg_color: root._AZUL_BOTON
                     radius: [14, 14, 14, 14]
                     size_hint: None, None
-                    size: dp(130), dp(44)
+                    size: dp(140), dp(44)
+                    on_release: root.abrir_pdf()
+                    MDButtonText:
+                        text: "Abrir externo"
+                        theme_text_color: "Custom"
+                        text_color: 1, 1, 1, 1
+
+                # Regresar
+                MDButton:
+                    style: "filled"
+                    theme_bg_color: "Custom"
+                    md_bg_color: root._AZUL_BOTON
+                    radius: [14, 14, 14, 14]
+                    size_hint: None, None
+                    size: dp(140), dp(44)
                     on_release: root.volver()
                     MDButtonText:
                         text: "Regresar"

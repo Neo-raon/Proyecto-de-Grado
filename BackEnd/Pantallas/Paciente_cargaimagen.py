@@ -24,7 +24,7 @@ class Paciente_cargaimagenScreen(MDScreen):
         "documento": "",
         "nombres": "",
         "apellidos": "",
-        "sexo":"",
+        "sexo": "",
     }
 
     # --------- Ciclo de vida ----------
@@ -42,7 +42,7 @@ class Paciente_cargaimagenScreen(MDScreen):
         """
         Acepta:
         - set_paciente({"id":..,"documento":..,"nombres":..,"apellidos":..})
-         - set_paciente(paciente_id, nombre, documento="...", apellidos="...")
+        - set_paciente(paciente_id, nombre, documento="...", apellidos="...")
         """
         if args and isinstance(args[0], dict):
             p = dict(args[0])
@@ -56,15 +56,16 @@ class Paciente_cargaimagenScreen(MDScreen):
             }
         else:
             paciente_id = args[0] if len(args) >= 1 else None
-            nombre = args[1] if len(args) >= 2 else ""
+            nombres = args[1] if len(args) >= 2 else ""
             self._patient = {
                 "id": paciente_id,
                 "documento": (kwargs.get("documento", "") or "").strip(),
-                "nombres": (nombre or "").strip(),
+                "nombres": (nombres or "").strip(),
                 "apellidos": (kwargs.get("apellidos", "") or "").strip(),
-                "sexo": (kwargs.get("sexo", "") or "").strip(),   # <--- NUEVO
+                "sexo": (kwargs.get("sexo", "") or "").strip(),
             }
 
+        # Refresca encabezado si está montado
         try:
             if "lbl_paciente" in self.ids:
                 nom = f"{self._patient['nombres']} {self._patient['apellidos']}".strip()
