@@ -218,26 +218,46 @@ class Subir_ImagenScreen(MDScreen):
         r = payload["result"]
         notify("Análisis completado", 2)
 
+    # Logs útiles para depurar
+        try:
+            print("DEBUG TAMIZAJE OUT KEYS:", list(r.keys()))
+            print("DEBUG OUT DIAG:", r.get("diagnosis"))
+            print("DEBUG OUT CONFIDENCE:", r.get("confidence"))
+            print("DEBUG OUT PROBABILITIES:", r.get("probabilities"))
+            print("DEBUG OUT PROBA(glaucoma):", r.get("proba"))
+            f = r.get("features") or {}
+            print("DEBUG OUT FEATS:", {k: f.get(k) for k in ["_confidence","_proba_glaucoma","_proba_normal"]})
+        except Exception:
+            pass
+
         figure_path   = r.get("figure_path") or ""
         eye_type      = r.get("eye_type") or ""
         isnt_dict     = r.get("isnt_measurements") or {}
         features      = r.get("features") or {}
         isnt_bar_path = r.get("isnt_bar_path") or ""
         diagnosis     = r.get("diagnosis") or "—"
-        proba         = features.get("_proba")
-        cumplimiento  = features.get("Cumplimiento_ISNT_%")
+        cumplimiento  = r.get("cumplimiento")  # Tómalo directo del return
 
-        # Pasamos patient=self._patient para que Resultados GUARDAR use patient['documento']
+    # pasa todo lo que el resultado trae sobre probabilidades
+        ai_payload = {
+            "diagnosis":     diagnosis,
+            "confidence":    r.get("confidence"),       # prob. de la clase elegida (0..1)
+            "probabilities": r.get("probabilities"),    # {"NORMAL": p0, "GLAUCOMA": p1}
+            "proba":         r.get("proba"),            # prob. de glaucoma (compatibilidad)
+            "features":      features,                  # para fallbacks y CSV
+        }
+
         res = self.manager.get_screen("resultados_tamizaje")
         res.set_result(
-            patient=self._patient,
-            img_path=figure_path,
-            ojo=eye_type,
-            isnt=isnt_dict,
-            ai={"diagnosis": diagnosis, "proba": proba},
-            isnt_bar_path=isnt_bar_path,
-            cumplimiento=cumplimiento,
-        )
+        patient=self._patient,
+        img_path=figure_path,
+        ojo=eye_type,
+        isnt=isnt_dict,
+        ai=ai_payload,                 # <<--- AHORA SÍ
+        isnt_bar_path=isnt_bar_path,
+        cumplimiento=cumplimiento,
+        doctor_name=getattr(self, "_usuario_actual", "")  # si manejas usuario
+    )
         self.manager.current = "resultados_tamizaje"
 
     # ---------------- Navegación ----------------

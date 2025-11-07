@@ -23,8 +23,8 @@ from reportlab.lib import colors
 from reportlab.pdfgen import canvas
 
 APP_ROOT = Path(__file__).resolve().parents[2]
-TMP_DIR = APP_ROOT / "tmp_results"
-PDF_DIR = APP_ROOT / "pdf_results"
+TMP_DIR  = APP_ROOT / "tmp_results"
+PDF_DIR  = APP_ROOT / "pdf_results"
 PDF_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -33,13 +33,15 @@ def notify(msg: str, seconds: float = 2.0):
 
 
 class Resultados_tamizajeScreen(MDScreen):
+    # --- estado interno ---
     _patient: Dict[str, Any] = {}
     _img_panel_path: str = ""
-    _isnt_bar_path: str = ""
+    _isnt_bar_path: str = ""   # solo UI (en PDF ya no se usa)
     _ojo: str = ""
     _isnt: Dict[str, float] = {}
     _ai: Dict[str, Any] = {}
     _cumpl: Optional[float] = None
+    _doctor_name: str = ""     # usuario/doctor que realizó el análisis
 
     _obs_view: Optional[ModalView] = None
     _obs_field: Optional[MDTextField] = None
@@ -73,6 +75,78 @@ class Resultados_tamizajeScreen(MDScreen):
             except Exception:
                 pass
 
+    # ---------------------- helpers UI ----------------------
+    def _fmt_pct(self, x):
+        try:
+            return f"{int(round(float(x) * 100))}%"
+        except Exception:
+            return "N/A"
+
+    def _diag_with_conf(self) -> str:
+        diag = (self._ai.get("diagnosis") or "—")
+        diag_up = str(diag).upper()
+
+        # 1) preferido: confidence
+        conf = self._ai.get("confidence")
+        try:
+            conf = float(conf) if conf is not None else None
+        except Exception:
+            conf = None
+
+        # 2) probabilities
+        if conf is None:
+            probs = self._ai.get("probabilities") or {}
+            val = None
+            if diag_up == "GLAUCOMA":
+                val = probs.get("GLAUCOMA", probs.get(1))
+            elif diag_up == "NORMAL":
+                val = probs.get("NORMAL", probs.get(0))
+            try:
+                if val is not None:
+                    conf = float(val)
+            except Exception:
+                conf = None
+
+        # 3) proba (asumida prob. de glaucoma)
+        if conf is None:
+            p = self._ai.get("proba")
+            try:
+                if p is not None:
+                    p = float(p)
+                    conf = p if diag_up == "GLAUCOMA" else (1.0 - p if diag_up == "NORMAL" else None)
+            except Exception:
+                pass
+
+        # 4) features
+        if conf is None:
+            feats = self._ai.get("features") or {}
+            try:
+                p = feats.get("_confidence")
+                if p is not None:
+                    conf = float(p)
+            except Exception:
+                pass
+            if conf is None:
+                try:
+                    if diag_up == "GLAUCOMA" and feats.get("_proba_glaucoma") is not None:
+                        conf = float(feats.get("_proba_glaucoma"))
+                    elif diag_up == "NORMAL" and feats.get("_proba_normal") is not None:
+                        conf = float(feats.get("_proba_normal"))
+                    elif feats.get("_proba") is not None:
+                        p0 = float(feats.get("_proba"))  # asumida glaucoma
+                        conf = p0 if diag_up == "GLAUCOMA" else (1.0 - p0 if diag_up == "NORMAL" else None)
+                except Exception:
+                    pass
+
+        # sanitiza rango si llegó algo
+        try:
+            if conf is not None:
+                conf = max(0.0, min(1.0, float(conf)))
+        except Exception:
+            conf = None
+
+        return f"{diag} ({self._fmt_pct(conf)})"
+
     # ===================== MOSTRAR RESULTADOS =====================
     def set_result(
         self,
@@ -83,6 +157,7 @@ class Resultados_tamizajeScreen(MDScreen):
         ai: Optional[Dict[str, Any]] = None,
         isnt_bar_path: str = "",
         cumplimiento: float | None = None,
+        doctor_name: str = "",
     ):
         ids = self.ids
 
@@ -93,6 +168,7 @@ class Resultados_tamizajeScreen(MDScreen):
         self._isnt = dict(isnt or {})
         self._ai = dict(ai or {})
         self._cumpl = cumplimiento
+        self._doctor_name = (doctor_name or "").strip()
 
         # Paciente
         if "lbl_paciente" in ids:
@@ -110,11 +186,15 @@ class Resultados_tamizajeScreen(MDScreen):
         except Exception:
             pass
 
-        # ---------------- Diagnóstico (texto sin color) ----------------
-        diagnosis = self._ai.get("diagnosis", "—")
+        # Diagnóstico + porcentaje UNA LÍNEA (con estilo dinámico)
         if "lbl_diag" in ids:
-            ids.lbl_diag.text = f"Diagnóstico Modelo IA: {diagnosis}"
-            ids.lbl_diag.theme_text_color = "Primary"  # color normal del tema
+            ids.lbl_diag.text = f"Consideración IA: {self._diag_with_conf()}"
+            diag_up = str((self._ai.get("diagnosis") or "")).upper()
+            ids.lbl_diag.bold = True
+            ids.lbl_diag.theme_text_color = "Custom"
+            RED = (0.85, 0.12, 0.12, 1)   # GLAUCOMA
+            GRN = (0.08, 0.60, 0.28, 1)   # NORMAL
+            ids.lbl_diag.text_color = RED if diag_up == "GLAUCOMA" else GRN
 
         # ISNT
         try:
@@ -127,7 +207,7 @@ class Resultados_tamizajeScreen(MDScreen):
         if "lbl_isnt_vals" in ids:
             ids.lbl_isnt_vals.text = f"I: {I}\nS: {S}\nN: {N}\nT: {T}"
 
-        # Gráfico barras
+        # Gráfico barras (solo UI; en PDF ya no se dibuja)
         if self._isnt_bar_path and "img_barh" in ids:
             ids.img_barh.source = self._isnt_bar_path
             ids.img_barh.reload()
@@ -186,13 +266,22 @@ class Resultados_tamizajeScreen(MDScreen):
                 notify("Falta el documento del paciente.", 3)
                 return
 
+            # Completar sexo/edad si no vinieron desde la pantalla anterior
             sexo = (p.get("sexo") or "").strip()
-            if not sexo:
+            if not sexo or p.get("edad") is None:
                 dbp = self._fetch_paciente_por_documento(documento)
                 if dbp:
-                    sexo = (dbp.get("sexo") or "").strip()
-                    if sexo:
-                        p["sexo"] = sexo
+                    if not sexo:
+                        sexo = (dbp.get("sexo") or "").strip()
+                        if sexo:
+                            p["sexo"] = sexo
+                    if p.get("edad") is None and dbp.get("edad") is not None:
+                        p["edad"] = dbp.get("edad")
+
+            # Asegura que tengamos doctor_name (si tu flujo aún no lo pasa en set_result)
+            if not getattr(self, "_doctor_name", ""):
+                # Ajusta esta línea a tu origen real del usuario logueado si aplica
+                self._doctor_name = (p.get("usuario_nombre") or "").strip()
 
             pid = str(p.get("id") or documento or "sin_id")
             ts = str(int(time.time()))
@@ -201,33 +290,46 @@ class Resultados_tamizajeScreen(MDScreen):
 
             from shutil import copy2
             panel_dst = str(run_dir / f"panel_{ts}.png")
-            bar_dst = str(run_dir / f"isnt_{ts}.png") if self._isnt_bar_path else ""
+            bar_dst   = str(run_dir / f"isnt_{ts}.png") if self._isnt_bar_path else ""
 
             if self._img_panel_path and os.path.exists(self._img_panel_path):
                 copy2(self._img_panel_path, panel_dst)
             else:
                 panel_dst = self._img_panel_path or ""
 
+            # Aunque no se muestra en PDF, se conserva en tmp por si la UI lo usa
             if self._isnt_bar_path and os.path.exists(self._isnt_bar_path):
                 copy2(self._isnt_bar_path, bar_dst)
             else:
                 bar_dst = self._isnt_bar_path or ""
 
+            # Diagnóstico + probabilidad/confidence (lo que haya llegado)
+            diag_val  = self._ai.get("diagnosis")
+            proba_val = (
+                self._ai.get("confidence") or
+                self._ai.get("proba") or
+                (self._ai.get("features") or {}).get("_confidence") or
+                (self._ai.get("features") or {}).get("_proba")
+            )
+
             pdf_path = str(PDF_DIR / f"tamizaje_{pid}_{ts}.pdf")
             self._build_pdf(
                 pdf_path=pdf_path, patient=p, ojo=self._ojo,
-                diagnosis=self._ai.get("diagnosis"), proba=self._ai.get("proba"),
-                isnt=self._isnt, cumplimiento=self._cumpl, observacion=self._obs_text,
-                panel_img=panel_dst, bar_img=bar_dst
+                diagnosis=diag_val, proba=proba_val,
+                isnt=self._isnt, cumplimiento=self._cumpl,
+                observacion=self._obs_text, panel_img=panel_dst,
+                bar_img=None,   # DIAGRAMA FUERA DEL PDF
+                doctor_name=self._doctor_name
             )
 
             self._insert_mysql(
-                patient=p, ojo=self._ojo, diagnosis=self._ai.get("diagnosis"),
-                proba=self._ai.get("proba"), isnt=self._isnt, cumplimiento=self._cumpl,
+                patient=p, ojo=self._ojo, diagnosis=diag_val,
+                proba=proba_val, isnt=self._isnt, cumplimiento=self._cumpl,
                 panel_path=panel_dst, bar_path=bar_dst, pdf_path=pdf_path,
                 observacion=self._obs_text, timestamp=int(ts)
             )
 
+            # Navegar a vista previa del PDF
             try:
                 pdf_screen = self.manager.get_screen("pdf_resultados")
                 pdf_screen.set_data(p, pdf_path, panel_dst, bar_dst)
@@ -253,10 +355,7 @@ class Resultados_tamizajeScreen(MDScreen):
         observacion: str,
         timestamp: int,
     ) -> None:
-        """
-        Inserta el resultado en la tabla 'tamizajes' y, si hay texto,
-        crea el registro en 'observaciones'. Respeta tu esquema actual.
-        """
+        """ Inserta el resultado en la tabla 'tamizajes' y, si hay texto, crea 'observaciones'. """
         conn, cursor = conectar()
         if not conn:
             notify("No hay conexión con la base de datos.", 4)
@@ -268,9 +367,14 @@ class Resultados_tamizajeScreen(MDScreen):
                 notify("No se pudo guardar: el paciente no tiene documento.", 4)
                 return
 
-            # Probabilidad: si no viene, intenta con el valor interno de IA
+            # Si no llegó 'proba' desde la llamada, intenta recuperar de self._ai
             if proba is None:
-                proba = self._ai.get("_proba")
+                proba = (
+                    self._ai.get("confidence") or
+                    self._ai.get("proba") or
+                    (self._ai.get("features") or {}).get("_confidence") or
+                    (self._ai.get("features") or {}).get("_proba")
+                )
 
             # ISNT seguros
             I = float(isnt.get("Inferior", 0) or 0)
@@ -328,16 +432,43 @@ class Resultados_tamizajeScreen(MDScreen):
     def _build_pdf(self, pdf_path: str, patient: Dict[str, Any], ojo: str,
                    diagnosis: Optional[str], proba: Optional[float],
                    isnt: Dict[str, float], cumplimiento: Optional[float],
-                   observacion: str, panel_img: Optional[str], bar_img: Optional[str]):
+                   observacion: str, panel_img: Optional[str], bar_img: Optional[str],
+                   doctor_name: str = ""):
         c = canvas.Canvas(pdf_path, pagesize=A4)
         W, H = A4
 
-        c.setFont("Helvetica-Bold", 12)
-        c.drawString(40, H - 40, "RESULTADO DEL TAMIZAJE")
+        # --- Logo Virgilio (si existe) ---
+        try:
+            logo_path = APP_ROOT / "assets" / "logo_virgilio.png"
+            if os.path.exists(logo_path):
+                img = ImageReader(str(logo_path))
+                lw, lh = img.getSize()
+                maxw = 120
+                scale = maxw / float(lw)
+                c.drawImage(img, 40, H - 70, width=maxw, height=lh * scale,
+                            preserveAspectRatio=True, mask='auto')
+        except Exception:
+            pass
+
+        # Título y fecha
+        c.setFont("Helvetica-Bold", 16)
+        c.drawString(180, H - 48, "RESULTADO DEL TAMIZAJE")
         c.setFont("Helvetica", 9)
         c.drawRightString(W - 40, H - 40, time.strftime("%d/%m/%Y %H:%M"))
 
-        y = H - 70
+        # Doctor / usuario
+        y = H - 84
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(40, y, "Usuario/Doctor:")
+        c.setFont("Helvetica", 10)
+        c.drawString(130, y, (doctor_name or "—"))
+        y -= 8
+
+        c.setStrokeColor(colors.lightgrey)
+        c.line(40, y, W - 40, y)
+        y -= 12
+
+        # Paciente
         c.setFont("Helvetica-Bold", 10)
         c.drawString(40, y, "Paciente:")
         c.setFont("Helvetica", 10)
@@ -360,16 +491,30 @@ class Resultados_tamizajeScreen(MDScreen):
         c.drawString(300, y, "Ojo:")
         c.setFont("Helvetica", 10)
         c.drawString(330, y, ojo or "—")
-        y -= 20
+        y -= 18
 
         c.setStrokeColor(colors.lightgrey)
         c.line(40, y, W - 40, y)
-        y -= 10
+        y -= 12
 
-        c.setFont("Helvetica-Bold", 10)
-        c.drawString(40, y, f"Diagnóstico del Modelo IA: {diagnosis or '—'}")
+        # Consideración IA + % (color dinámico)
+        conf_txt = ""
+        try:
+            if proba is not None:
+                conf_txt = f" ({int(round(float(proba) * 100))}%)"
+        except Exception:
+            pass
+
+        diag_up = (diagnosis or "—").upper()
+        GREEN = colors.Color(0.08, 0.60, 0.28)
+        RED   = colors.Color(0.85, 0.12, 0.12)
+        c.setFont("Helvetica-Bold", 11)
+        c.setFillColor(GREEN if diag_up == "NORMAL" else RED)
+        c.drawString(40, y, f"Consideración IA: {diagnosis or '—'}{conf_txt}")
+        c.setFillColor(colors.black)
         y -= 16
 
+        # ISNT
         I = isnt.get("Inferior", 0)
         S = isnt.get("Superior", 0)
         N = isnt.get("Nasal", 0)
@@ -381,8 +526,9 @@ class Resultados_tamizajeScreen(MDScreen):
         c.drawString(60, y, f"I: {I:.0f}   S: {S:.0f}   N: {N:.0f}   T: {T:.0f}")
         if cumplimiento is not None:
             c.drawString(250, y, f"Cumplimiento: {float(cumplimiento):.1f}%")
-        y -= 20
+        y -= 26  # más espacio
 
+        # Imagen principal del panel
         if panel_img and os.path.exists(panel_img):
             try:
                 img = ImageReader(panel_img)
@@ -390,22 +536,16 @@ class Resultados_tamizajeScreen(MDScreen):
                 maxw, maxh = W - 80, 260
                 scale = min(maxw / iw, maxh / ih)
                 w, h = iw * scale, ih * scale
-                c.drawImage(img, 40, y - h - 10, width=w, height=h, preserveAspectRatio=True, mask='auto')
-                y -= h + 16
+                c.drawImage(img, 40, y - h, width=w, height=h,
+                            preserveAspectRatio=True, mask='auto')
+                y -= h + 24  # espacio extra debajo
             except Exception:
                 pass
 
-        if bar_img and os.path.exists(bar_img):
-            try:
-                img = ImageReader(bar_img)
-                iw, ih = img.getSize()
-                maxw, maxh = W - 80, 180
-                scale = min(maxw / iw, maxh / ih)
-                w, h = iw * scale, ih * scale
-                c.drawImage(img, 40, y - h, width=w, height=h, preserveAspectRatio=True, mask='auto')
-                y -= 16 + h
-            except Exception:
-                pass
+        # Observación
+        c.setStrokeColor(colors.lightgrey)
+        c.line(40, y, W - 40, y)
+        y -= 12
 
         if observacion:
             c.setFont("Helvetica-Bold", 10)
@@ -415,6 +555,12 @@ class Resultados_tamizajeScreen(MDScreen):
             for line in self._wrap(observacion, 95):
                 c.drawString(60, y, line)
                 y -= 12
+        else:
+            c.setFont("Helvetica-Bold", 10)
+            c.drawString(40, y, "Observación:")
+            y -= 12
+            c.setFont("Helvetica", 10)
+            c.drawString(60, y, "—")
 
         c.showPage()
         c.save()
