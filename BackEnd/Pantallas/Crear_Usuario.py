@@ -36,25 +36,25 @@ class Crear_UsuarioScreen(MDScreen):  # usa el mismo nombre que en tu KV
 
         # Validaciones mínimas
         if not all([nombres, apellidos, email, documento, pwd, confirm]) or especialidad.startswith("Seleccione"):
-            self.mostrar_mensaje("⚠️ Completa todos los campos.")
+            self.mostrar_mensaje("Completa todos los campos.")
             return
         if not EMAIL_RE.match(email):
-            self.mostrar_mensaje("📧 Email no válido.")
+            self.mostrar_mensaje("Email no válido.")
             return
         if pwd != confirm:
-            self.mostrar_mensaje("🔑 Las contraseñas no coinciden.")
+            self.mostrar_mensaje("Las contraseñas no coinciden.")
             return
         if not documento.isdigit():
-            self.mostrar_mensaje("🧾 El documento debe ser numérico.")
+            self.mostrar_mensaje("El documento debe ser numérico.")
             return
 
         ok, msg = crear_usuario_db(nombres, apellidos, email, documento, especialidad, pwd)
         if ok:
             self.limpiar()
-            self.mostrar_mensaje("✅ Usuario creado correctamente.")
+            self.mostrar_mensaje("Usuario creado correctamente.")
             Clock.schedule_once(self._volver_admin, 1.0)
         else:
-            self.mostrar_mensaje(msg or "❌ No se pudo crear el usuario.")
+            self.mostrar_mensaje(msg or "No se pudo crear el usuario.")
     
     def regresar(self):
         self.manager.current = "pantalla_admin"

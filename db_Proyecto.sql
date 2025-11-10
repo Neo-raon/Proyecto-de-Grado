@@ -168,7 +168,8 @@ DEALLOCATE PREPARE stmt;
 
 
 USE bd_Proyecto;
-select* FROM pacientes;
+select* FROM tamizajes;
+
 SHOW TABLES;
 select* from usuarios;
 SELECT contrasena, LENGTH(contrasena) AS largo FROM usuarios LIMIT 5;
